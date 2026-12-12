@@ -1,12 +1,9 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ascend Tweaker</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -48,7 +45,7 @@
 
       <div class="sidebar-foot">
         <p class="sidebar-note">All features free</p>
-        <p class="sidebar-meta" id="appVersion">v0.0.12</p>
+        <p class="sidebar-meta" id="appVersion">v0.0.20</p>
       </div>
     </aside>
 
@@ -69,35 +66,89 @@
       </header>
 
       <section class="page active" id="page-dashboard">
+        <div class="dash-hero">
+          <div class="dash-hero-copy">
+            <p class="dash-kicker">ASCEND TWEAKER</p>
+            <h2 class="dash-hero-title">Make your PC feel faster.</h2>
+            <p class="dash-hero-sub">Pick a category, toggle what you need, and keep full control.</p>
+          </div>
+          <div class="dash-hero-stats">
+            <div class="dash-stat">
+              <span class="dash-stat-value" id="count-all">0</span>
+              <span class="dash-stat-label">Tweaks</span>
+            </div>
+            <div class="dash-stat">
+              <span class="dash-stat-value" id="dashApplied">0</span>
+              <span class="dash-stat-label">Applied</span>
+            </div>
+          </div>
+        </div>
+
         <div class="dash-tiles">
           <button class="dash-tile" data-goto="optimize">
+            <div class="dash-tile-top">
+              <span class="dash-tile-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 3 4 14h7l-1 7 9-11h-7z"/></svg>
+              </span>
+              <span class="dash-tile-count" id="count-optimize">0</span>
+            </div>
             <span class="dash-tile-title">Optimizations</span>
             <span class="dash-tile-sub">Performance and gaming tweaks</span>
           </button>
           <button class="dash-tile" data-goto="privacy">
+            <div class="dash-tile-top">
+              <span class="dash-tile-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3 20 6v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V6z"/></svg>
+              </span>
+              <span class="dash-tile-count" id="count-privacy">0</span>
+            </div>
             <span class="dash-tile-title">Privacy</span>
             <span class="dash-tile-sub">Privacy and network controls</span>
           </button>
           <button class="dash-tile" data-goto="maintenance">
+            <div class="dash-tile-top">
+              <span class="dash-tile-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.7 6.3a4 4 0 0 0-5.66 5.66L3 18l3 3 6.04-6.04a4 4 0 0 0 5.66-5.66l-3 3-2.7-2.7z"/></svg>
+              </span>
+              <span class="dash-tile-count" id="count-maintenance">0</span>
+            </div>
             <span class="dash-tile-title">Maintenance</span>
             <span class="dash-tile-sub">Cleanup and system tools</span>
           </button>
           <button class="dash-tile" id="tileHardware">
+            <div class="dash-tile-top">
+              <span class="dash-tile-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+              </span>
+              <span class="dash-tile-count dash-tile-count-muted">PC</span>
+            </div>
             <span class="dash-tile-title">Hardware</span>
             <span class="dash-tile-sub">View your PC specs</span>
           </button>
         </div>
 
-        <div class="panel panel-log-compact">
+        <div class="panel panel-system">
           <div class="panel-head">
             <div>
               <h2 class="panel-title">System</h2>
               <p class="panel-sub">Your PC at a glance.</p>
             </div>
+            <button class="btn btn-small" id="btnRefreshInfo" type="button">Refresh</button>
           </div>
           <div class="info-list" id="systemInfo">
             <div class="info-row"><span class="info-key">Status</span><span class="info-val">Loading...</span></div>
           </div>
+        </div>
+
+        <div class="panel panel-system panel-activity">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Activity</h2>
+              <p class="panel-sub">Recent actions and results.</p>
+            </div>
+            <button class="btn btn-small" id="btnClearLog" type="button">Clear</button>
+          </div>
+          <div class="log" id="log"></div>
         </div>
       </section>
 
@@ -162,6 +213,7 @@
   <script src="./app.js"></script>
 </body>
 </html>
+
 
 
 

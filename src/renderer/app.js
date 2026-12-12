@@ -1,4 +1,4 @@
-﻿const PAGES = {
+const PAGES = {
   dashboard: { title: 'Dashboard', subtitle: 'A clean workspace for performance, privacy, and control.', eyebrow: 'OVERVIEW' },
   optimize: { title: 'Optimize', subtitle: 'Performance and gaming tweaks in one place.', eyebrow: 'OPTIMIZE' },
   privacy: { title: 'Privacy', subtitle: 'Privacy and network controls, neatly grouped.', eyebrow: 'PRIVACY' },
@@ -588,7 +588,8 @@ function nowLabel() {
 }
 
 function log(message, type, detail) {
-  const box = $('log')
+  const box = document.getElementById('log')
+  if (!box) return
   const empty = box.querySelector('.log-empty')
   if (empty) empty.remove()
   const item = document.createElement('div')
@@ -612,11 +613,12 @@ function log(message, type, detail) {
 }
 
 function setEmptyLog() {
-  const box = $('log')
+  const box = document.getElementById('log')
+  if (!box) return
   box.innerHTML = ''
   const empty = document.createElement('div')
   empty.className = 'log-empty'
-  empty.textContent = 'No actions yet. Applied tweaks and command results will show up here.'
+  empty.textContent = 'No actions yet.'
   box.appendChild(empty)
 }
 
@@ -626,6 +628,9 @@ function updateStats() {
   if (total) total.textContent = String(TWEAKS.length)
   const appliedCount = Object.keys(state.applied).filter((k) => state.applied[k]).length
   if (applied) applied.textContent = String(appliedCount)
+  const appliedDash = document.getElementById('dashApplied')
+  if (appliedDash) appliedDash.textContent = String(appliedCount)
+  updateDashCounts()
 }
 
 async function persist() {
@@ -645,11 +650,29 @@ function renderTweaks() {
   for (const category of Object.keys(groups)) {
     const list = $('list-' + category)
     if (!list) continue
+    const items = groups[category].slice().sort((a, b) => a.name.localeCompare(b.name))
     list.innerHTML = ''
-    for (const tweak of groups[category]) {
+    for (const tweak of items) {
       list.appendChild(renderTweakCard(tweak))
     }
   }
+  updateDashCounts()
+}
+
+function updateDashCounts() {
+  const byCat = (cats) => TWEAKS.filter(t => cats.includes(t.category)).length
+  const appliedByCat = (cats) => TWEAKS.filter(t => cats.includes(t.category) && state.applied[t.id]).length
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val) }
+  set('count-optimize', byCat(['performance','gaming']))
+  set('count-privacy', byCat(['privacy','network']))
+  set('count-maintenance', byCat(['cleanup','system']))
+  set('count-all', TWEAKS.length)
+  const subOpt = document.querySelector('[data-goto="optimize"] .dash-tile-sub')
+  const subPriv = document.querySelector('[data-goto="privacy"] .dash-tile-sub')
+  const subMaint = document.querySelector('[data-goto="maintenance"] .dash-tile-sub')
+  if (subOpt) subOpt.textContent = appliedByCat(['performance','gaming']) + ' applied / ' + byCat(['performance','gaming']) + ' tweaks'
+  if (subPriv) subPriv.textContent = appliedByCat(['privacy','network']) + ' applied / ' + byCat(['privacy','network']) + ' tweaks'
+  if (subMaint) subMaint.textContent = appliedByCat(['cleanup','system']) + ' applied / ' + byCat(['cleanup','system']) + ' tweaks'
 }
 
 function renderTweakCard(tweak) {
@@ -735,12 +758,6 @@ async function handleToggle(tweak) {
   if (!btn) return
   const next = !state.applied[tweak.id]
   const command = next ? tweak.apply : tweak.revert
-  const confirm = await window.ascend.confirm({
-    title: next ? 'Apply tweak' : 'Revert tweak',
-    message: tweak.name,
-    detail: next ? 'This will apply the selected tweak. You can revert it later.' : 'This will revert the selected tweak to its previous setting.'
-  })
-  if (!confirm || !confirm.confirmed) return
 
   btn.classList.add('busy')
   const result = await runTweakCommand(command)
@@ -825,6 +842,7 @@ function setupNav() {
   if (hw) hw.addEventListener('click', () => {
     const panel = document.getElementById('systemInfo')
     if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    refreshInfo().catch(() => {})
   })
 }
 
@@ -849,7 +867,7 @@ async function refreshInfo() {
   }
 
   const rows = [
-    ['App version', '0.0.15'],
+    ['App version', '0.0.20'],
     ['System', 'Reading...']
   ]
   render(rows)
@@ -861,7 +879,7 @@ async function refreshInfo() {
         new Promise((resolve) => setTimeout(() => resolve(null), 2500))
       ])
       if (info) {
-        rows[0] = ['App version', info.version || '0.0.15']
+        rows[0] = ['App version', info.version || '0.0.20']
         rows[1] = ['Platform', (info.platform || '') + ' ' + (info.arch || '')]
         rows[2] = ['Administrator', info.isAdmin ? 'Yes' : 'No']
         const v = document.getElementById('appVersion')
@@ -874,14 +892,14 @@ async function refreshInfo() {
   try {
     if (window.ascend && typeof window.ascend.runCommand === 'function') {
       const sys = await Promise.race([
-        window.ascend.runCommand("$os = Get-CimInstance Win32_OperatingSystem; $cs = Get-CimInstance Win32_ComputerSystem; $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1; $ram = [math]::Round($cs.TotalPhysicalMemory / 1GB, 1); Write-Output ($os.Caption + '|' + $os.Version + '|' + $cpu.Name + '|' + $ram + ' GB')"),
+        window.ascend.runCommand("$os = Get-CimInstance Win32_OperatingSystem; $cs = Get-CimInstance Win32_ComputerSystem; $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1; $gpu = Get-CimInstance Win32_VideoController | Select-Object -First 1; $ram = [math]::Round($cs.TotalPhysicalMemory / 1GB, 1); Write-Output ($os.Caption + '|' + $os.Version + '|' + $cpu.Name + '|' + $ram + ' GB' + '|' + $gpu.Name)"),
         new Promise((resolve) => setTimeout(() => resolve(null), 5000))
       ])
       if (sys && sys.ok && sys.output) {
         const parts = String(sys.output).trim().split('|')
         rows.push(['Windows', parts[0] || 'Unknown'])
-        rows.push(['Version', parts[1] || 'Unknown'])
         rows.push(['CPU', parts[2] || 'Unknown'])
+        rows.push(['GPU', parts[4] || 'Unknown'])
         rows.push(['RAM', parts[3] || 'Unknown'])
         render(rows)
         return

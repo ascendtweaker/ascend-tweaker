@@ -1,4 +1,4 @@
-﻿const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell, dialog } = require('electron')
+const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell, dialog } = require('electron')
 const path = require('path')
 const fs = require('fs')
 const { exec, spawn } = require('child_process')
@@ -65,7 +65,9 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false
+      sandbox: false,
+      spellcheck: false,
+      backgroundThrottling: true
     }
   })
 
@@ -197,6 +199,30 @@ function relaunchAsAdmin() {
   spawn('wscript.exe', [tmp], { detached: true, stdio: 'ignore', windowsHide: true }).unref()
 }
 
+function isAdminFast() {
+  try {
+    require('child_process').execFileSync('net', ['session'], { stdio: 'ignore', windowsHide: true })
+    return true
+  } catch (e) {
+    return false
+  }
+}
+
+function relaunchAsAdminEarly() {
+  const exe = process.execPath
+  const tmp = path.join(process.env.TEMP || require('os').tmpdir(), 'ascend-elevate.vbs')
+  const content = 'Set UAC = CreateObject("Shell.Application")\r\nUAC.ShellExecute "' + exe.replace(/"/g, '""') + '", "", "", "runas", 1\r\n'
+  try {
+    fs.writeFileSync(tmp, content, 'utf8')
+    require('child_process').execFileSync('wscript.exe', [tmp], { stdio: 'ignore', windowsHide: true })
+  } catch (e) {}
+}
+
+if (!isAdminFast()) {
+  relaunchAsAdminEarly()
+  app.exit(0)
+}
+
 const gotLock = app.requestSingleInstanceLock()
 if (!gotLock) {
   app.quit()
@@ -209,15 +235,8 @@ if (!gotLock) {
     }
   })
 
-  app.whenReady().then(async () => {
+  app.whenReady().then(() => {
     setupIpc()
-    const admin = await isAdmin()
-    if (!admin) {
-      relaunchAsAdmin()
-      allowQuit = true
-      setTimeout(() => app.quit(), 800)
-      return
-    }
     createWindow()
     createTray()
     app.on('activate', () => {

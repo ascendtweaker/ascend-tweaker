@@ -1,6 +1,6 @@
-﻿{
+{
   "name": "ascend-tweaker",
-  "version": "0.0.15",
+  "version": "0.0.20",
   "description": "Ascend Tweaker for Windows",
   "main": "src/main.js",
   "author": "Ascend Project",
@@ -61,4 +61,5 @@
     "forceCodeSigning": false
   }
 }
+
 
