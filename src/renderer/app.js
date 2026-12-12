@@ -614,18 +614,26 @@ function renderTweakCard(tweak) {
   const actions = document.createElement('div')
   actions.className = 'tweak-actions'
 
-  const btn = document.createElement('button')
   if (tweak.type === 'toggle') {
-    btn.className = 'pill' + (state.applied[tweak.id] ? ' on' : '')
-    btn.textContent = state.applied[tweak.id] ? 'On' : 'Off'
-    btn.addEventListener('click', () => handleToggle(tweak))
+    const wrap = document.createElement('button')
+    wrap.className = 'switch' + (state.applied[tweak.id] ? ' on' : '')
+    wrap.id = 'btn-' + tweak.id
+    wrap.setAttribute('role', 'switch')
+    wrap.setAttribute('aria-checked', state.applied[tweak.id] ? 'true' : 'false')
+    wrap.setAttribute('aria-label', tweak.name)
+    const knob = document.createElement('span')
+    knob.className = 'switch-knob'
+    wrap.appendChild(knob)
+    wrap.addEventListener('click', () => handleToggle(tweak))
+    actions.appendChild(wrap)
   } else {
+    const btn = document.createElement('button')
     btn.className = 'pill action'
     btn.textContent = tweak.actionLabel || 'Run'
+    btn.id = 'btn-' + tweak.id
     btn.addEventListener('click', () => handleAction(tweak))
+    actions.appendChild(btn)
   }
-  btn.id = 'btn-' + tweak.id
-  actions.appendChild(btn)
 
   card.appendChild(main)
   card.appendChild(actions)
@@ -652,14 +660,13 @@ async function handleToggle(tweak) {
   if (!confirm || !confirm.confirmed) return
 
   btn.classList.add('busy')
-  btn.textContent = '...'
   const result = await runTweakCommand(command)
   btn.classList.remove('busy')
 
   if (result.ok) {
     state.applied[tweak.id] = next
     btn.classList.toggle('on', next)
-    btn.textContent = next ? 'On' : 'Off'
+    btn.setAttribute('aria-checked', next ? 'true' : 'false')
     if (meta) meta.textContent = next ? 'Status: applied' : 'Status: not applied'
     if (dot) dot.classList.toggle('on', next)
     updateStats()
@@ -667,7 +674,7 @@ async function handleToggle(tweak) {
     log((next ? 'Applied: ' : 'Reverted: ') + tweak.name, 'ok', result.output || 'Done')
   } else {
     btn.classList.toggle('on', !!state.applied[tweak.id])
-    btn.textContent = state.applied[tweak.id] ? 'On' : 'Off'
+    btn.setAttribute('aria-checked', state.applied[tweak.id] ? 'true' : 'false')
     log('Failed: ' + tweak.name, 'err', result.error || result.output || 'Command failed')
   }
 }
@@ -718,13 +725,13 @@ async function refreshInfo() {
   const rows = []
   try {
     const info = await window.ascend.getInfo()
-    rows.push(['App version', info.version || '0.0.11'])
+    rows.push(['App version', info.version || '0.0.12'])
     rows.push(['Platform', (info.platform || '') + ' ' + (info.arch || '')])
     rows.push(['Administrator', info.isAdmin ? 'Yes' : 'No'])
     const v = document.getElementById('appVersion')
     if (v && info.version) v.textContent = 'v' + info.version
   } catch (error) {
-    rows.push(['App version', '0.0.11'])
+    rows.push(['App version', '0.0.12'])
   }
 
   const sys = await window.ascend.runCommand("$os = Get-CimInstance Win32_OperatingSystem; $cs = Get-CimInstance Win32_ComputerSystem; $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1; $ram = [math]::Round($cs.TotalPhysicalMemory / 1GB, 1); Write-Output ($os.Caption + '|' + $os.Version + '|' + $cpu.Name + '|' + $ram + ' GB')")
@@ -850,6 +857,9 @@ async function init() {
 }
 
 document.addEventListener('DOMContentLoaded', init)
+
+
+
 
 
 
