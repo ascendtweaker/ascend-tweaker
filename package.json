@@ -1,6 +1,6 @@
 {
   "name": "ascend-tweaker",
-  "version": "0.0.20",
+  "version": "0.0.21",
   "description": "Ascend Tweaker for Windows",
   "main": "src/main.js",
   "author": "Ascend Project",
@@ -38,7 +38,8 @@
       "artifactName": "Ascend-Installer-${version}.${ext}",
       "requestedExecutionLevel": "requireAdministrator",
       "signAndEditExecutable": false,
-      "verifyUpdateCodeSignature": false
+      "verifyUpdateCodeSignature": false,
+      "icon": "assets/icon.ico"
     },
     "nsis": {
       "oneClick": false,
@@ -46,7 +47,10 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Ascend Tweaker",
-      "artifactName": "Ascend-Installer-${version}.${ext}"
+      "artifactName": "Ascend-Installer-${version}.${ext}",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico"
     },
     "portable": {
       "artifactName": "Ascend-Portable-${version}.${ext}"
@@ -61,5 +65,3 @@
     "forceCodeSigning": false
   }
 }
-
-
