@@ -178,6 +178,19 @@ function setupIpc() {
   })
 }
 
+async function isAdmin() {
+  const result = await runCommand('([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)')
+  return String(result.output || '').trim().toLowerCase() === 'true'
+}
+
+function relaunchAsAdmin() {
+  const exe = process.execPath
+  const args = process.argv.slice(1).map((a) => "'" + String(a).replace(/'/g, "''") + "'").join(',')
+  const argPart = args ? '-ArgumentList @(' + args + ') ' : ''
+  const cmd = "Start-Process -FilePath '" + exe.replace(/'/g, "''") + "' " + argPart + "-Verb RunAs"
+  exec(cmd, { windowsHide: true, shell: 'powershell.exe' })
+}
+
 const gotLock = app.requestSingleInstanceLock()
 if (!gotLock) {
   app.quit()
@@ -190,8 +203,27 @@ if (!gotLock) {
     }
   })
 
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
     setupIpc()
+    const admin = await isAdmin()
+    if (!admin) {
+      const choice = await dialog.showMessageBox({
+        type: 'warning',
+        title: 'Ascend Tweaker',
+        message: 'Administrator access required',
+        detail: 'Ascend Tweaker needs to be run as administrator so system tweaks can be applied correctly.',
+        buttons: ['Run as administrator', 'Quit'],
+        defaultId: 0,
+        cancelId: 1,
+        noLink: true
+      })
+      if (choice.response === 0) {
+        relaunchAsAdmin()
+      }
+      allowQuit = true
+      app.quit()
+      return
+    }
     createWindow()
     createTray()
     app.on('activate', () => {
