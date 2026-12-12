@@ -214,6 +214,51 @@ const TWEAKS = [
     revert: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR" /v AppCaptureEnabled /t REG_DWORD /d 1 /f; reg add "HKCU\\System\\GameConfigStore" /v GameDVR_Enabled /t REG_DWORD /d 1 /f; reg add "HKCU\\Software\\Microsoft\\GameBar" /v UseNexusForGameBarEnabled /t REG_DWORD /d 1 /f'
   },
   {
+    id: 'perf_diagtrack',
+    category: 'performance',
+    name: 'Disable telemetry services',
+    description: 'Disables Connected User Experiences and Telemetry service.',
+    type: 'toggle',
+    apply: 'sc stop DiagTrack; sc config DiagTrack start= disabled; sc stop dmwappushservice; sc config dmwappushservice start= disabled',
+    revert: 'sc config DiagTrack start= auto; sc start DiagTrack; sc config dmwappushservice start= auto; sc start dmwappushservice'
+  },
+  {
+    id: 'perf_wsearch',
+    category: 'performance',
+    name: 'Disable Windows Search indexing',
+    description: 'Stops the indexing service to reduce background disk usage.',
+    type: 'toggle',
+    apply: 'sc stop WSearch; sc config WSearch start= disabled',
+    revert: 'sc config WSearch start= delayed-auto; sc start WSearch'
+  },
+  {
+    id: 'perf_delivery_opt',
+    category: 'performance',
+    name: 'Disable Delivery Optimization',
+    description: 'Turns off peer-to-peer update delivery to reduce background network use.',
+    type: 'toggle',
+    apply: 'reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization" /v DODownloadMode /t REG_DWORD /d 0 /f',
+    revert: 'reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization" /v DODownloadMode /t REG_DWORD /d 1 /f'
+  },
+  {
+    id: 'perf_app_tracking',
+    category: 'performance',
+    name: 'Disable app launch tracking',
+    description: 'Stops Windows from tracking app launches for suggestions and search.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v Start_TrackProgs /t REG_DWORD /d 0 /f',
+    revert: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v Start_TrackProgs /t REG_DWORD /d 1 /f'
+  },
+  {
+    id: 'perf_game_priority',
+    category: 'performance',
+    name: 'Prioritize games and foreground apps',
+    description: 'Sets multimedia system profile values for better game responsiveness.',
+    type: 'toggle',
+    apply: 'reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games" /v "GPU Priority" /t REG_DWORD /d 8 /f; reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games" /v Priority /t REG_DWORD /d 6 /f; reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games" /v "Scheduling Category" /t REG_SZ /d High /f; reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games" /v "SFIO Priority" /t REG_SZ /d High /f',
+    revert: 'reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games" /v "GPU Priority" /t REG_DWORD /d 8 /f; reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games" /v Priority /t REG_DWORD /d 2 /f; reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games" /v "Scheduling Category" /t REG_SZ /d Medium /f; reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games" /v "SFIO Priority" /t REG_SZ /d Normal /f'
+  },
+  {
     id: 'perf_network_throttling',
     category: 'performance',
     name: 'Disable network throttling',
@@ -565,6 +610,15 @@ const TWEAKS = [
     revert: 'reg add "HKCU\\Software\\Microsoft\\Clipboard" /v EnableClipboardHistory /t REG_DWORD /d 0 /f'
   },
   {
+    id: 'sys_rebuild_icon_cache',
+    category: 'system',
+    name: 'Rebuild icon cache',
+    description: 'Clears Windows icon cache and restarts Explorer to refresh icons.',
+    type: 'action',
+    actionLabel: 'Run',
+    apply: "Stop-Process -Name explorer -Force; Remove-Item \"$env:LOCALAPPDATA\\IconCache.db\" -Force -ErrorAction SilentlyContinue; Remove-Item \"$env:LOCALAPPDATA\\Microsoft\\Windows\\Explorer\\iconcache*\" -Force -ErrorAction SilentlyContinue; Remove-Item \"$env:LOCALAPPDATA\\Microsoft\\Windows\\Explorer\\thumbcache*\" -Force -ErrorAction SilentlyContinue; Start-Process explorer.exe; Write-Output 'Icon cache rebuilt'"
+  },
+  {
     id: 'sys_restore_point',
     category: 'system',
     name: 'Create restore point',
@@ -867,7 +921,7 @@ async function refreshInfo() {
   }
 
   const rows = [
-    ['App version', '0.0.22'],
+    ['App version', '0.0.30'],
     ['System', 'Reading...']
   ]
   render(rows)
@@ -879,7 +933,7 @@ async function refreshInfo() {
         new Promise((resolve) => setTimeout(() => resolve(null), 2500))
       ])
       if (info) {
-        rows[0] = ['App version', info.version || '0.0.22']
+        rows[0] = ['App version', info.version || '0.0.30']
         rows[1] = ['Platform', (info.platform || '') + ' ' + (info.arch || '')]
         rows[2] = ['Administrator', info.isAdmin ? 'Yes' : 'No']
         const v = document.getElementById('appVersion')
