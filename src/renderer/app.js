@@ -1,0 +1,857 @@
+﻿const PAGES = {
+  dashboard: { title: 'Dashboard', subtitle: 'A clean workspace for performance, privacy, and control.', eyebrow: 'OVERVIEW' },
+  optimize: { title: 'Optimize', subtitle: 'Performance and gaming tweaks in one place.', eyebrow: 'OPTIMIZE' },
+  privacy: { title: 'Privacy', subtitle: 'Privacy and network controls, neatly grouped.', eyebrow: 'PRIVACY' },
+  maintenance: { title: 'Maintenance', subtitle: 'Cleanup and system tools when you need them.', eyebrow: 'MAINTENANCE' }
+}
+
+const TWEAKS = [
+  {
+    id: 'perf_visual_effects',
+    category: 'performance',
+    name: 'Best performance visual effects',
+    description: 'Adjusts Windows visual effects for responsiveness instead of appearance.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects" /v VisualFXSetting /t REG_DWORD /d 2 /f; reg add "HKCU\\Control Panel\\Desktop" /v UserPreferencesMask /t REG_BINARY /d 9012038010000000 /f',
+    revert: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects" /v VisualFXSetting /t REG_DWORD /d 1 /f'
+  },
+  {
+    id: 'perf_transparency',
+    category: 'performance',
+    name: 'Disable transparency effects',
+    description: 'Turns off transparency to reduce UI overhead and improve snappiness.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize" /v EnableTransparency /t REG_DWORD /d 0 /f',
+    revert: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize" /v EnableTransparency /t REG_DWORD /d 1 /f'
+  },
+  {
+    id: 'perf_animations',
+    category: 'performance',
+    name: 'Disable window animations',
+    description: 'Reduces animation delays when minimizing and opening windows.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Control Panel\\Desktop\\WindowMetrics" /v MinAnimate /t REG_SZ /d 0 /f; reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v TaskbarAnimations /t REG_DWORD /d 0 /f',
+    revert: 'reg add "HKCU\\Control Panel\\Desktop\\WindowMetrics" /v MinAnimate /t REG_SZ /d 1 /f; reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v TaskbarAnimations /t REG_DWORD /d 1 /f'
+  },
+  {
+    id: 'perf_startup_delay',
+    category: 'performance',
+    name: 'Disable startup delay',
+    description: 'Removes the startup app delay for faster boot-to-desktop app loading.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize" /v StartupDelayInMSec /t REG_DWORD /d 0 /f',
+    revert: 'reg delete "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize" /v StartupDelayInMSec /f'
+  },
+  {
+    id: 'perf_background_apps',
+    category: 'performance',
+    name: 'Disable background apps',
+    description: 'Prevents apps from running in the background when not in use.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications" /v GlobalUserDisabled /t REG_DWORD /d 1 /f',
+    revert: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications" /v GlobalUserDisabled /t REG_DWORD /d 0 /f'
+  },
+  {
+    id: 'perf_power_throttling',
+    category: 'performance',
+    name: 'Disable power throttling',
+    description: 'Stops Windows from throttling background processes on capable systems.',
+    type: 'toggle',
+    apply: 'reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling" /v PowerThrottlingOff /t REG_DWORD /d 1 /f',
+    revert: 'reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling" /v PowerThrottlingOff /t REG_DWORD /d 0 /f'
+  },
+  {
+    id: 'perf_hibernation',
+    category: 'performance',
+    name: 'Disable hibernation',
+    description: 'Disables hibernation and frees disk space used by hiberfil.sys.',
+    type: 'toggle',
+    apply: 'powercfg /h off',
+    revert: 'powercfg /h on'
+  },
+  {
+    id: 'perf_ultimate_plan',
+    category: 'performance',
+    name: 'Ultimate Performance plan',
+    description: 'Adds and activates the Ultimate Performance power plan.',
+    type: 'action',
+    actionLabel: 'Apply',
+    apply: 'powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61; powercfg -setactive e9a42b02-d5df-448d-aa00-03f14749eb61'
+  },
+  {
+    id: 'perf_fast_startup',
+    category: 'performance',
+    name: 'Disable Fast Startup',
+    description: 'Turns off Fast Startup for cleaner boots and fewer update issues.',
+    type: 'toggle',
+    apply: 'reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power" /v HiberbootEnabled /t REG_DWORD /d 0 /f',
+    revert: 'reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power" /v HiberbootEnabled /t REG_DWORD /d 1 /f'
+  },
+  {
+    id: 'perf_aero_shake',
+    category: 'performance',
+    name: 'Disable Aero Shake',
+    description: 'Prevents shaking a window from minimizing other windows.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v DisallowShaking /t REG_DWORD /d 1 /f',
+    revert: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v DisallowShaking /t REG_DWORD /d 0 /f'
+  },
+  {
+    id: 'gaming_game_mode',
+    category: 'gaming',
+    name: 'Enable Game Mode',
+    description: 'Turns on Windows Game Mode for gaming sessions.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Microsoft\\GameBar" /v AutoGameModeEnabled /t REG_DWORD /d 1 /f; reg add "HKCU\\Software\\Microsoft\\GameBar" /v AllowAutoGameMode /t REG_DWORD /d 1 /f',
+    revert: 'reg add "HKCU\\Software\\Microsoft\\GameBar" /v AutoGameModeEnabled /t REG_DWORD /d 0 /f; reg add "HKCU\\Software\\Microsoft\\GameBar" /v AllowAutoGameMode /t REG_DWORD /d 0 /f'
+  },
+  {
+    id: 'gaming_game_dvr',
+    category: 'gaming',
+    name: 'Disable Game DVR / Captures',
+    description: 'Disables background capture features that can affect performance.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\System\\GameConfigStore" /v GameDVR_Enabled /t REG_DWORD /d 0 /f; reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR" /v AppCaptureEnabled /t REG_DWORD /d 0 /f; reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR" /v AllowGameDVR /t REG_DWORD /d 0 /f',
+    revert: 'reg add "HKCU\\System\\GameConfigStore" /v GameDVR_Enabled /t REG_DWORD /d 1 /f; reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR" /v AppCaptureEnabled /t REG_DWORD /d 1 /f; reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR" /v AllowGameDVR /t REG_DWORD /d 1 /f'
+  },
+  {
+    id: 'gaming_hags',
+    category: 'gaming',
+    name: 'Enable hardware accelerated GPU scheduling',
+    description: 'Enables HAGS where supported (restart may be required).',
+    type: 'toggle',
+    apply: 'reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers" /v HwSchMode /t REG_DWORD /d 2 /f',
+    revert: 'reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers" /v HwSchMode /t REG_DWORD /d 1 /f'
+  },
+  {
+    id: 'gaming_mouse_accel',
+    category: 'gaming',
+    name: 'Disable mouse acceleration',
+    description: 'Sets raw-feeling mouse input by disabling Enhance Pointer Precision.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Control Panel\\Mouse" /v MouseSpeed /t REG_SZ /d 0 /f; reg add "HKCU\\Control Panel\\Mouse" /v MouseThreshold1 /t REG_SZ /d 0 /f; reg add "HKCU\\Control Panel\\Mouse" /v MouseThreshold2 /t REG_SZ /d 0 /f',
+    revert: 'reg add "HKCU\\Control Panel\\Mouse" /v MouseSpeed /t REG_SZ /d 1 /f; reg add "HKCU\\Control Panel\\Mouse" /v MouseThreshold1 /t REG_SZ /d 6 /f; reg add "HKCU\\Control Panel\\Mouse" /v MouseThreshold2 /t REG_SZ /d 10 /f'
+  },
+  {
+    id: 'gaming_fullscreen_opt',
+    category: 'gaming',
+    name: 'Disable fullscreen optimizations (global)',
+    description: 'Disables fullscreen optimizations globally for better compatibility in some games.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\System\\GameConfigStore" /v GameDVR_FSEBehaviorMode /t REG_DWORD /d 2 /f; reg add "HKCU\\System\\GameConfigStore" /v GameDVR_HonorUserFSEBehaviorMode /t REG_DWORD /d 1 /f; reg add "HKCU\\System\\GameConfigStore" /v GameDVR_DXGIHonorFSEWindowsCompatible /t REG_DWORD /d 1 /f; reg add "HKCU\\System\\GameConfigStore" /v GameDVR_EFSEFeatureFlags /t REG_DWORD /d 0 /f',
+    revert: 'reg add "HKCU\\System\\GameConfigStore" /v GameDVR_FSEBehaviorMode /t REG_DWORD /d 0 /f; reg add "HKCU\\System\\GameConfigStore" /v GameDVR_HonorUserFSEBehaviorMode /t REG_DWORD /d 0 /f; reg add "HKCU\\System\\GameConfigStore" /v GameDVR_DXGIHonorFSEWindowsCompatible /t REG_DWORD /d 0 /f; reg add "HKCU\\System\\GameConfigStore" /v GameDVR_EFSEFeatureFlags /t REG_DWORD /d 1 /f'
+  },
+  {
+    id: 'gaming_priority',
+    category: 'gaming',
+    name: 'Optimize system responsiveness for games',
+    description: 'Adjusts priority separation to favor foreground apps and games.',
+    type: 'toggle',
+    apply: 'reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl" /v Win32PrioritySeparation /t REG_DWORD /d 38 /f',
+    revert: 'reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl" /v Win32PrioritySeparation /t REG_DWORD /d 2 /f'
+  },
+  {
+    id: 'privacy_telemetry',
+    category: 'privacy',
+    name: 'Disable telemetry (policy)',
+    description: 'Sets telemetry policies to the lowest allowed level.',
+    type: 'toggle',
+    apply: 'reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection" /v AllowTelemetry /t REG_DWORD /d 0 /f; reg add "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection" /v AllowTelemetry /t REG_DWORD /d 0 /f',
+    revert: 'reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection" /v AllowTelemetry /t REG_DWORD /d 1 /f; reg add "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection" /v AllowTelemetry /t REG_DWORD /d 1 /f'
+  },
+  {
+    id: 'privacy_advertising_id',
+    category: 'privacy',
+    name: 'Disable advertising ID',
+    description: 'Turns off the advertising ID used for cross-app personalization.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo" /v Enabled /t REG_DWORD /d 0 /f; reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo" /v DisabledByGroupPolicy /t REG_DWORD /d 1 /f',
+    revert: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo" /v Enabled /t REG_DWORD /d 1 /f; reg delete "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo" /v DisabledByGroupPolicy /f'
+  },
+  {
+    id: 'privacy_tailored',
+    category: 'privacy',
+    name: 'Disable tailored experiences',
+    description: 'Disables personalized tips and recommendations based on your data.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy" /v TailoredExperiencesWithDiagnosticDataEnabled /t REG_DWORD /d 0 /f',
+    revert: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy" /v TailoredExperiencesWithDiagnosticDataEnabled /t REG_DWORD /d 1 /f'
+  },
+  {
+    id: 'privacy_activity_history',
+    category: 'privacy',
+    name: 'Disable activity history',
+    description: 'Prevents Windows from collecting and storing activity history.',
+    type: 'toggle',
+    apply: 'reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System" /v PublishUserActivities /t REG_DWORD /d 0 /f; reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System" /v UploadUserActivities /t REG_DWORD /d 0 /f; reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System" /v EnableActivityFeed /t REG_DWORD /d 0 /f',
+    revert: 'reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System" /v PublishUserActivities /t REG_DWORD /d 1 /f; reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System" /v UploadUserActivities /t REG_DWORD /d 1 /f; reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System" /v EnableActivityFeed /t REG_DWORD /d 1 /f'
+  },
+  {
+    id: 'privacy_feedback',
+    category: 'privacy',
+    name: 'Disable feedback prompts',
+    description: 'Stops Windows from asking for feedback.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Microsoft\\Siuf\\Rules" /v NumberOfSIUFInPeriod /t REG_DWORD /d 0 /f; reg add "HKCU\\Software\\Microsoft\\Siuf\\Rules" /v PeriodInNanoSeconds /t REG_DWORD /d 0 /f',
+    revert: 'reg delete "HKCU\\Software\\Microsoft\\Siuf\\Rules" /v NumberOfSIUFInPeriod /f; reg delete "HKCU\\Software\\Microsoft\\Siuf\\Rules" /v PeriodInNanoSeconds /f'
+  },
+  {
+    id: 'privacy_location',
+    category: 'privacy',
+    name: 'Disable location services',
+    description: 'Turns off system location services for privacy.',
+    type: 'toggle',
+    apply: 'reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors" /v DisableLocation /t REG_DWORD /d 1 /f',
+    revert: 'reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors" /v DisableLocation /t REG_DWORD /d 0 /f'
+  },
+  {
+    id: 'privacy_bing_search',
+    category: 'privacy',
+    name: 'Disable Bing in Windows Search',
+    description: 'Removes web/Bing results from Windows Search.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer" /v DisableSearchBoxSuggestions /t REG_DWORD /d 1 /f; reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search" /v BingSearchEnabled /t REG_DWORD /d 0 /f',
+    revert: 'reg delete "HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer" /v DisableSearchBoxSuggestions /f; reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search" /v BingSearchEnabled /t REG_DWORD /d 1 /f'
+  },
+  {
+    id: 'privacy_copilot',
+    category: 'privacy',
+    name: 'Disable Copilot',
+    description: 'Turns off Windows Copilot integration where supported.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot" /v TurnOffWindowsCopilot /t REG_DWORD /d 1 /f; reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsCopilot" /v TurnOffWindowsCopilot /t REG_DWORD /d 1 /f',
+    revert: 'reg add "HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot" /v TurnOffWindowsCopilot /t REG_DWORD /d 0 /f; reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsCopilot" /v TurnOffWindowsCopilot /t REG_DWORD /d 0 /f'
+  },
+  {
+    id: 'privacy_search_highlights',
+    category: 'privacy',
+    name: 'Disable search highlights',
+    description: 'Removes trending and suggested content from Windows Search.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings" /v IsDynamicSearchBoxEnabled /t REG_DWORD /d 0 /f',
+    revert: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings" /v IsDynamicSearchBoxEnabled /t REG_DWORD /d 1 /f'
+  },
+  {
+    id: 'privacy_consumer_features',
+    category: 'privacy',
+    name: 'Disable consumer features',
+    description: 'Stops Windows from suggesting apps and promotions.',
+    type: 'toggle',
+    apply: 'reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent" /v DisableWindowsConsumerFeatures /t REG_DWORD /d 1 /f',
+    revert: 'reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent" /v DisableWindowsConsumerFeatures /t REG_DWORD /d 0 /f'
+  },
+  {
+    id: 'privacy_lock_screen_tips',
+    category: 'privacy',
+    name: 'Disable lock screen tips',
+    description: 'Removes tips and suggestions from the lock screen.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager" /v SubscribedContent-338387Enabled /t REG_DWORD /d 0 /f; reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager" /v SubscribedContent-338389Enabled /t REG_DWORD /d 0 /f',
+    revert: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager" /v SubscribedContent-338387Enabled /t REG_DWORD /d 1 /f; reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager" /v SubscribedContent-338389Enabled /t REG_DWORD /d 1 /f'
+  },
+  {
+    id: 'net_flush_dns',
+    category: 'network',
+    name: 'Flush DNS cache',
+    description: 'Clears the DNS resolver cache.',
+    type: 'action',
+    actionLabel: 'Run',
+    apply: 'ipconfig /flushdns'
+  },
+  {
+    id: 'net_reset_winsock',
+    category: 'network',
+    name: 'Reset Winsock',
+    description: 'Resets Winsock catalog (restart may be required).',
+    type: 'action',
+    actionLabel: 'Run',
+    apply: 'netsh winsock reset'
+  },
+  {
+    id: 'net_reset_ip',
+    category: 'network',
+    name: 'Reset TCP/IP stack',
+    description: 'Resets TCP/IP stack settings (restart may be required).',
+    type: 'action',
+    actionLabel: 'Run',
+    apply: 'netsh int ip reset'
+  },
+  {
+    id: 'net_tcp_autotuning',
+    category: 'network',
+    name: 'Set TCP autotuning to normal',
+    description: 'Restores the default TCP autotuning level for stability and speed.',
+    type: 'action',
+    actionLabel: 'Apply',
+    apply: 'netsh int tcp set global autotuninglevel=normal'
+  },
+  {
+    id: 'net_dns_cloudflare',
+    category: 'network',
+    name: 'Set DNS to Cloudflare (all adapters)',
+    description: 'Sets DNS servers to 1.1.1.1 and 1.0.0.1 on active adapters.',
+    type: 'action',
+    actionLabel: 'Apply',
+    apply: "$adapters = Get-NetAdapter | Where-Object { $_.Status -eq 'Up' }; foreach ($a in $adapters) { Set-DnsClientServerAddress -InterfaceIndex $a.ifIndex -ServerAddresses ('1.1.1.1','1.0.0.1') }"
+  },
+  {
+    id: 'net_dns_google',
+    category: 'network',
+    name: 'Set DNS to Google (all adapters)',
+    description: 'Sets DNS servers to 8.8.8.8 and 8.8.4.4 on active adapters.',
+    type: 'action',
+    actionLabel: 'Apply',
+    apply: "$adapters = Get-NetAdapter | Where-Object { $_.Status -eq 'Up' }; foreach ($a in $adapters) { Set-DnsClientServerAddress -InterfaceIndex $a.ifIndex -ServerAddresses ('8.8.8.8','8.8.4.4') }"
+  },
+  {
+    id: 'net_dns_auto',
+    category: 'network',
+    name: 'Set DNS to automatic (DHCP)',
+    description: 'Restores automatic DNS settings on active adapters.',
+    type: 'action',
+    actionLabel: 'Apply',
+    apply: "$adapters = Get-NetAdapter | Where-Object { $_.Status -eq 'Up' }; foreach ($a in $adapters) { Set-DnsClientServerAddress -InterfaceIndex $a.ifIndex -ResetServerAddresses }"
+  },
+  {
+    id: 'cleanup_temp',
+    category: 'cleanup',
+    name: 'Clean user temp files',
+    description: 'Deletes files from the current user temp folder.',
+    type: 'action',
+    actionLabel: 'Clean',
+    apply: "Remove-Item -Path \"$env:TEMP\\*\" -Recurse -Force -ErrorAction SilentlyContinue; Write-Output 'Temp cleaned'"
+  },
+  {
+    id: 'cleanup_windows_temp',
+    category: 'cleanup',
+    name: 'Clean Windows temp folder',
+    description: 'Deletes files from C:\\Windows\\Temp (admin required).',
+    type: 'action',
+    actionLabel: 'Clean',
+    apply: "Remove-Item -Path 'C:\\Windows\\Temp\\*' -Recurse -Force -ErrorAction SilentlyContinue; Write-Output 'Windows Temp cleaned'"
+  },
+  {
+    id: 'cleanup_prefetch',
+    category: 'cleanup',
+    name: 'Clean Prefetch',
+    description: 'Clears Prefetch files (safe, will rebuild automatically).',
+    type: 'action',
+    actionLabel: 'Clean',
+    apply: "Remove-Item -Path 'C:\\Windows\\Prefetch\\*' -Recurse -Force -ErrorAction SilentlyContinue; Write-Output 'Prefetch cleaned'"
+  },
+  {
+    id: 'cleanup_recycle_bin',
+    category: 'cleanup',
+    name: 'Empty Recycle Bin',
+    description: 'Empties the Recycle Bin for all drives.',
+    type: 'action',
+    actionLabel: 'Clean',
+    apply: "Clear-RecycleBin -Force -ErrorAction SilentlyContinue; Write-Output 'Recycle Bin emptied'"
+  },
+  {
+    id: 'cleanup_update_cache',
+    category: 'cleanup',
+    name: 'Clear Windows Update cache',
+    description: 'Stops update service, clears cache, and starts service again.',
+    type: 'action',
+    actionLabel: 'Clean',
+    apply: "Stop-Service wuauserv -Force -ErrorAction SilentlyContinue; Remove-Item -Path 'C:\\Windows\\SoftwareDistribution\\Download\\*' -Recurse -Force -ErrorAction SilentlyContinue; Start-Service wuauserv -ErrorAction SilentlyContinue; Write-Output 'Windows Update cache cleared'"
+  },
+  {
+    id: 'cleanup_thumbnail_cache',
+    category: 'cleanup',
+    name: 'Clear thumbnail cache',
+    description: 'Removes cached thumbnail images.',
+    type: 'action',
+    actionLabel: 'Clean',
+    apply: "Get-ChildItem -Path \"$env:LOCALAPPDATA\\Microsoft\\Windows\\Explorer\" -Filter 'thumbcache_*.db' -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue; Write-Output 'Thumbnail cache cleared'"
+  },
+  {
+    id: 'sys_show_extensions',
+    category: 'system',
+    name: 'Show file extensions',
+    description: 'Shows file extensions for known file types in Explorer.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v HideFileExt /t REG_DWORD /d 0 /f',
+    revert: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v HideFileExt /t REG_DWORD /d 1 /f'
+  },
+  {
+    id: 'sys_hidden_files',
+    category: 'system',
+    name: 'Show hidden files',
+    description: 'Shows hidden files and folders in Explorer.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v Hidden /t REG_DWORD /d 1 /f',
+    revert: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v Hidden /t REG_DWORD /d 2 /f'
+  },
+  {
+    id: 'sys_dark_mode',
+    category: 'system',
+    name: 'Enable dark mode',
+    description: 'Enables dark mode for apps and system UI.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize" /v AppsUseLightTheme /t REG_DWORD /d 0 /f; reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize" /v SystemUsesLightTheme /t REG_DWORD /d 0 /f',
+    revert: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize" /v AppsUseLightTheme /t REG_DWORD /d 1 /f; reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize" /v SystemUsesLightTheme /t REG_DWORD /d 1 /f'
+  },
+  {
+    id: 'sys_classic_context_menu',
+    category: 'system',
+    name: 'Classic context menu (Windows 11)',
+    description: 'Restores the classic right-click context menu on Windows 11.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32" /f /ve',
+    revert: 'reg delete "HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}" /f'
+  },
+  {
+    id: 'sys_widgets',
+    category: 'system',
+    name: 'Disable widgets',
+    description: 'Disables the Widgets feature on the taskbar.',
+    type: 'toggle',
+    apply: 'reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh" /v AllowNewsAndInterests /t REG_DWORD /d 0 /f',
+    revert: 'reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh" /v AllowNewsAndInterests /t REG_DWORD /d 1 /f'
+  },
+  {
+    id: 'sys_this_pc_desktop',
+    category: 'system',
+    name: 'Show This PC on desktop',
+    description: 'Adds the This PC icon to the desktop.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel" /v "{20D04FE0-3AEA-1069-A2D8-08002B30309D}" /t REG_DWORD /d 0 /f',
+    revert: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel" /v "{20D04FE0-3AEA-1069-A2D8-08002B30309D}" /t REG_DWORD /d 1 /f'
+  },
+  {
+    id: 'sys_restart_explorer',
+    category: 'system',
+    name: 'Restart Explorer',
+    description: 'Restarts Windows Explorer to apply visual changes.',
+    type: 'action',
+    actionLabel: 'Restart',
+    apply: "Stop-Process -Name explorer -Force; Start-Process explorer.exe; Write-Output 'Explorer restarted'"
+  },
+  {
+    id: 'sys_open_startup_apps',
+    category: 'system',
+    name: 'Open Startup Apps settings',
+    description: 'Opens Windows settings to manage startup apps.',
+    type: 'action',
+    actionLabel: 'Open',
+    apply: "Start-Process 'ms-settings:startupapps'; Write-Output 'Opened Startup Apps settings'"
+  },
+  {
+    id: 'sys_open_windows_update',
+    category: 'system',
+    name: 'Open Windows Update settings',
+    description: 'Opens Windows Update settings.',
+    type: 'action',
+    actionLabel: 'Open',
+    apply: "Start-Process 'ms-settings:windowsupdate'; Write-Output 'Opened Windows Update settings'"
+  },
+  {
+    id: 'sys_verbose_status',
+    category: 'system',
+    name: 'Verbose logon/status messages',
+    description: 'Shows detailed status messages during sign-in and shutdown.',
+    type: 'toggle',
+    apply: 'reg add "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System" /v VerboseStatus /t REG_DWORD /d 1 /f',
+    revert: 'reg delete "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System" /v VerboseStatus /f'
+  },
+  {
+    id: 'sys_clock_seconds',
+    category: 'system',
+    name: 'Show seconds in taskbar clock',
+    description: 'Shows seconds on the Windows 11 taskbar clock.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v ShowSecondsInSystemClock /t REG_DWORD /d 1 /f',
+    revert: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v ShowSecondsInSystemClock /t REG_DWORD /d 0 /f'
+  },
+  {
+    id: 'sys_end_task',
+    category: 'system',
+    name: 'Enable End Task on taskbar',
+    description: 'Adds an End Task option to taskbar app icons (Windows 11).',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings" /v TaskbarEndTask /t REG_DWORD /d 1 /f',
+    revert: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings" /v TaskbarEndTask /t REG_DWORD /d 0 /f'
+  },
+  {
+    id: 'sys_clipboard_history',
+    category: 'system',
+    name: 'Enable clipboard history',
+    description: 'Enables Windows clipboard history (Win + V).',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Microsoft\\Clipboard" /v EnableClipboardHistory /t REG_DWORD /d 1 /f',
+    revert: 'reg add "HKCU\\Software\\Microsoft\\Clipboard" /v EnableClipboardHistory /t REG_DWORD /d 0 /f'
+  },
+  {
+    id: 'sys_restore_point',
+    category: 'system',
+    name: 'Create restore point',
+    description: 'Creates a system restore point named Ascend Tweaker.',
+    type: 'action',
+    actionLabel: 'Create',
+    apply: "Enable-ComputerRestore -Drive 'C:\\' -ErrorAction SilentlyContinue; Checkpoint-Computer -Description 'Ascend Tweaker' -RestorePointType 'MODIFY_SETTINGS' -ErrorAction Stop; Write-Output 'Restore point created'"
+  }
+]
+
+const state = {
+  applied: {},
+  settings: { minimizeToTray: true, runOnStartup: false }
+}
+
+function $(id) { return document.getElementById(id) }
+
+function nowLabel() {
+  const d = new Date()
+  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+}
+
+function log(message, type, detail) {
+  const box = $('log')
+  const empty = box.querySelector('.log-empty')
+  if (empty) empty.remove()
+  const item = document.createElement('div')
+  item.className = 'log-item ' + (type || '')
+  const top = document.createElement('div')
+  top.className = 'log-top'
+  const title = document.createElement('div')
+  title.className = 'log-title'
+  title.textContent = message
+  const time = document.createElement('div')
+  time.className = 'log-time'
+  time.textContent = nowLabel()
+  top.appendChild(title)
+  top.appendChild(time)
+  const msg = document.createElement('div')
+  msg.className = 'log-msg'
+  msg.textContent = detail || ''
+  item.appendChild(top)
+  if (detail) item.appendChild(msg)
+  box.prepend(item)
+}
+
+function setEmptyLog() {
+  const box = $('log')
+  box.innerHTML = ''
+  const empty = document.createElement('div')
+  empty.className = 'log-empty'
+  empty.textContent = 'No actions yet. Applied tweaks and command results will show up here.'
+  box.appendChild(empty)
+}
+
+function updateStats() {
+  $('statTotal').textContent = String(TWEAKS.length)
+  const appliedCount = Object.keys(state.applied).filter((k) => state.applied[k]).length
+  $('statApplied').textContent = String(appliedCount)
+}
+
+async function persist() {
+  try {
+    await window.ascend.saveState(state)
+  } catch (error) {
+    log('Failed to save state', 'err', String(error))
+  }
+}
+
+function renderTweaks() {
+  const groups = {}
+  for (const tweak of TWEAKS) {
+    if (!groups[tweak.category]) groups[tweak.category] = []
+    groups[tweak.category].push(tweak)
+  }
+  for (const category of Object.keys(groups)) {
+    const list = $('list-' + category)
+    if (!list) continue
+    list.innerHTML = ''
+    for (const tweak of groups[category]) {
+      list.appendChild(renderTweakCard(tweak))
+    }
+  }
+}
+
+function renderTweakCard(tweak) {
+  const card = document.createElement('div')
+  card.className = 'tweak-card'
+  card.dataset.id = tweak.id
+
+  const main = document.createElement('div')
+  main.className = 'tweak-main'
+
+  const nameRow = document.createElement('div')
+  nameRow.className = 'tweak-name-row'
+
+  const dot = document.createElement('span')
+  dot.className = 'status-dot' + (state.applied[tweak.id] ? ' on' : '')
+  dot.id = 'dot-' + tweak.id
+
+  const name = document.createElement('div')
+  name.className = 'tweak-name'
+  name.textContent = tweak.name
+
+  const badge = document.createElement('span')
+  badge.className = 'tweak-badge'
+  badge.textContent = tweak.type === 'toggle' ? 'TOGGLE' : 'ACTION'
+
+  nameRow.appendChild(dot)
+  nameRow.appendChild(name)
+  nameRow.appendChild(badge)
+
+  const desc = document.createElement('div')
+  desc.className = 'tweak-desc'
+  desc.textContent = tweak.description
+
+  const meta = document.createElement('div')
+  meta.className = 'tweak-meta'
+  meta.textContent = tweak.type === 'toggle'
+    ? (state.applied[tweak.id] ? 'Status: applied' : 'Status: not applied')
+    : 'Runs when you click the button'
+  meta.id = 'meta-' + tweak.id
+
+  main.appendChild(nameRow)
+  main.appendChild(desc)
+  main.appendChild(meta)
+
+  const actions = document.createElement('div')
+  actions.className = 'tweak-actions'
+
+  const btn = document.createElement('button')
+  if (tweak.type === 'toggle') {
+    btn.className = 'pill' + (state.applied[tweak.id] ? ' on' : '')
+    btn.textContent = state.applied[tweak.id] ? 'On' : 'Off'
+    btn.addEventListener('click', () => handleToggle(tweak))
+  } else {
+    btn.className = 'pill action'
+    btn.textContent = tweak.actionLabel || 'Run'
+    btn.addEventListener('click', () => handleAction(tweak))
+  }
+  btn.id = 'btn-' + tweak.id
+  actions.appendChild(btn)
+
+  card.appendChild(main)
+  card.appendChild(actions)
+  return card
+}
+
+async function runTweakCommand(command) {
+  const result = await window.ascend.runCommand(command)
+  return result || { ok: false, error: 'Unknown error' }
+}
+
+async function handleToggle(tweak) {
+  const btn = $('btn-' + tweak.id)
+  const meta = $('meta-' + tweak.id)
+  const dot = $('dot-' + tweak.id)
+  if (!btn) return
+  const next = !state.applied[tweak.id]
+  const command = next ? tweak.apply : tweak.revert
+  const confirm = await window.ascend.confirm({
+    title: next ? 'Apply tweak' : 'Revert tweak',
+    message: tweak.name,
+    detail: next ? 'This will apply the selected tweak. You can revert it later.' : 'This will revert the selected tweak to its previous setting.'
+  })
+  if (!confirm || !confirm.confirmed) return
+
+  btn.classList.add('busy')
+  btn.textContent = '...'
+  const result = await runTweakCommand(command)
+  btn.classList.remove('busy')
+
+  if (result.ok) {
+    state.applied[tweak.id] = next
+    btn.classList.toggle('on', next)
+    btn.textContent = next ? 'On' : 'Off'
+    if (meta) meta.textContent = next ? 'Status: applied' : 'Status: not applied'
+    if (dot) dot.classList.toggle('on', next)
+    updateStats()
+    await persist()
+    log((next ? 'Applied: ' : 'Reverted: ') + tweak.name, 'ok', result.output || 'Done')
+  } else {
+    btn.classList.toggle('on', !!state.applied[tweak.id])
+    btn.textContent = state.applied[tweak.id] ? 'On' : 'Off'
+    log('Failed: ' + tweak.name, 'err', result.error || result.output || 'Command failed')
+  }
+}
+
+async function handleAction(tweak) {
+  const btn = $('btn-' + tweak.id)
+  if (!btn) return
+  const confirm = await window.ascend.confirm({
+    title: 'Run action',
+    message: tweak.name,
+    detail: 'This action will run immediately.'
+  })
+  if (!confirm || !confirm.confirmed) return
+
+  btn.classList.add('busy')
+  const old = btn.textContent
+  btn.textContent = 'Running'
+  const result = await runTweakCommand(tweak.apply)
+  btn.classList.remove('busy')
+  btn.textContent = old
+  if (result.ok) {
+    log('Completed: ' + tweak.name, 'ok', result.output || 'Done')
+  } else {
+    log('Failed: ' + tweak.name, 'err', result.error || result.output || 'Command failed')
+  }
+}
+
+function setupNav() {
+  const items = Array.from(document.querySelectorAll('.nav-item'))
+  items.forEach((item) => {
+    item.addEventListener('click', () => {
+      const page = item.dataset.page
+      if (!page) return
+      items.forEach((i) => i.classList.toggle('active', i === item))
+      document.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.id === 'page-' + page))
+      const meta = PAGES[page]
+      if (meta) {
+        $('pageTitle').textContent = meta.title
+        $('pageSubtitle').textContent = meta.subtitle
+      }
+    })
+  })
+}
+
+async function refreshInfo() {
+  const box = $('systemInfo')
+  box.innerHTML = ''
+  const rows = []
+  try {
+    const info = await window.ascend.getInfo()
+    rows.push(['App version', info.version || '0.0.11'])
+    rows.push(['Platform', (info.platform || '') + ' ' + (info.arch || '')])
+    rows.push(['Administrator', info.isAdmin ? 'Yes' : 'No'])
+    const v = document.getElementById('appVersion')
+    if (v && info.version) v.textContent = 'v' + info.version
+  } catch (error) {
+    rows.push(['App version', '0.0.11'])
+  }
+
+  const sys = await window.ascend.runCommand("$os = Get-CimInstance Win32_OperatingSystem; $cs = Get-CimInstance Win32_ComputerSystem; $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1; $ram = [math]::Round($cs.TotalPhysicalMemory / 1GB, 1); Write-Output ($os.Caption + '|' + $os.Version + '|' + $cpu.Name + '|' + $ram + ' GB')")
+  if (sys && sys.ok && sys.output) {
+    const parts = sys.output.split('|')
+    rows.push(['Windows', parts[0] || 'Unknown'])
+    rows.push(['Version', parts[1] || 'Unknown'])
+    rows.push(['CPU', parts[2] || 'Unknown'])
+    rows.push(['RAM', parts[3] || 'Unknown'])
+  } else {
+    rows.push(['Windows', 'Unavailable'])
+    rows.push(['Admin', 'Run as administrator for full access'])
+  }
+
+  for (const [k, v] of rows) {
+    const row = document.createElement('div')
+    row.className = 'info-row'
+    const key = document.createElement('span')
+    key.className = 'info-key'
+    key.textContent = k
+    const val = document.createElement('span')
+    val.className = 'info-val'
+    val.textContent = v
+    row.appendChild(key)
+    row.appendChild(val)
+    box.appendChild(row)
+  }
+}
+
+function setupQuickActions() {
+  $('quickRestorePoint').addEventListener('click', () => {
+    const t = TWEAKS.find((x) => x.id === 'sys_restore_point')
+    if (t) handleAction(t)
+  })
+  $('quickFlushDns').addEventListener('click', () => {
+    const t = TWEAKS.find((x) => x.id === 'net_flush_dns')
+    if (t) handleAction(t)
+  })
+  $('quickTemp').addEventListener('click', () => {
+    const t = TWEAKS.find((x) => x.id === 'cleanup_temp')
+    if (t) handleAction(t)
+  })
+  $('quickUltimatePlan').addEventListener('click', () => {
+    const t = TWEAKS.find((x) => x.id === 'perf_ultimate_plan')
+    if (t) handleAction(t)
+  })
+}
+
+function setupSearch() {
+  const input = $('searchInput')
+  if (!input) return
+  const apply = () => {
+    const q = input.value.trim().toLowerCase()
+    const cards = Array.from(document.querySelectorAll('.tweak-card'))
+    cards.forEach((card) => {
+      const id = card.dataset.id || ''
+      const tweak = TWEAKS.find((t) => t.id === id)
+      const hay = tweak ? (tweak.name + ' ' + tweak.description + ' ' + tweak.category).toLowerCase() : card.textContent.toLowerCase()
+      const match = !q || hay.includes(q)
+      card.style.display = match ? '' : 'none'
+    })
+    document.querySelectorAll('.section-block').forEach((block) => {
+      const visible = Array.from(block.querySelectorAll('.tweak-card')).some((card) => card.style.display !== 'none')
+      block.style.display = visible ? '' : 'none'
+    })
+    document.querySelectorAll('.page').forEach((page) => {
+      if (page.id === 'page-dashboard') return
+      const visible = Array.from(page.querySelectorAll('.tweak-card')).some((card) => card.style.display !== 'none')
+      let empty = page.querySelector('.empty-state')
+      if (!visible) {
+        if (!empty) {
+          empty = document.createElement('div')
+          empty.className = 'empty-state'
+          empty.textContent = 'No tweaks match your search.'
+          page.appendChild(empty)
+        }
+      } else if (empty) {
+        empty.remove()
+      }
+    })
+  }
+  input.addEventListener('input', apply)
+}
+
+function setupTopbar() {
+  $('btnMinimize').addEventListener('click', async () => {
+    await window.ascend.minimize()
+  })
+  $('btnQuit').addEventListener('click', async () => {
+    const confirm = await window.ascend.confirm({
+      title: 'Quit Ascend Tweaker',
+      message: 'Quit the application?',
+      detail: 'Ascend Tweaker will stop running in the tray.'
+    })
+    if (confirm && confirm.confirmed) {
+      await window.ascend.quit()
+    }
+  })
+  $('btnRefreshInfo').addEventListener('click', refreshInfo)
+  $('btnClearLog').addEventListener('click', setEmptyLog)
+  setupSearch()
+}
+
+async function loadState() {
+  try {
+    const saved = await window.ascend.getState()
+    if (saved && typeof saved === 'object') {
+      if (saved.applied && typeof saved.applied === 'object') state.applied = saved.applied
+      if (saved.settings && typeof saved.settings === 'object') state.settings = { ...state.settings, ...saved.settings }
+    }
+  } catch (error) {}
+}
+
+async function init() {
+  setupNav()
+  setupTopbar()
+  setupQuickActions()
+  setEmptyLog()
+  await loadState()
+  renderTweaks()
+  updateStats()
+  refreshInfo()
+}
+
+document.addEventListener('DOMContentLoaded', init)
+
+
+
+
+

@@ -1,0 +1,10 @@
+﻿node_modules/
+dist/
+dist-packager/
+scripts/upload.cjs
+scripts/p*.cjs
+scripts/tmp_patch*.cjs
+*.log
+.DS_Store
+Thumbs.db
+.env

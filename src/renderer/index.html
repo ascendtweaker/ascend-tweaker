@@ -1,0 +1,216 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ascend Tweaker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">
+          <img src="../../assets/icon.svg" alt="Ascend logo" />
+        </div>
+        <span class="brand-name">Ascend</span>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="nav-item active" data-page="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="optimize">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 3 4 14h7l-1 7 9-11h-7z"/></svg>
+          <span>Optimize</span>
+        </button>
+        <button class="nav-item" data-page="privacy">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3 20 6v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V6z"/></svg>
+          <span>Privacy</span>
+        </button>
+        <button class="nav-item" data-page="maintenance">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.7 6.3a4 4 0 0 0-5.66 5.66L3 18l3 3 6.04-6.04a4 4 0 0 0 5.66-5.66l-3 3-2.7-2.7z"/></svg>
+          <span>Maintenance</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <p class="sidebar-note">All features free</p>
+        <p class="sidebar-meta" id="appVersion">v0.0.11</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="pageEyebrow">OVERVIEW</p>
+          <h1 class="page-title" id="pageTitle">Dashboard</h1>
+          <p class="page-subtitle" id="pageSubtitle">A clean workspace for performance, privacy, and control.</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="searchInput" class="search-input" type="text" placeholder="Search tweaks" spellcheck="false" />
+          </div>
+          <button class="btn btn-ghost" id="btnMinimize">Tray</button>
+          <button class="btn btn-ghost" id="btnQuit">Quit</button>
+        </div>
+      </header>
+
+      <section class="page active" id="page-dashboard">
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-label">Available tweaks</span>
+            <span class="stat-value" id="statTotal">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Applied</span>
+            <span class="stat-value" id="statApplied">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Mode</span>
+            <span class="stat-value stat-value-text">All free</span>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Quick actions</h2>
+                <p class="panel-sub">Common tasks, one click.</p>
+              </div>
+            </div>
+            <div class="actions-list">
+              <button class="action-row" id="quickRestorePoint">
+                <span class="action-row-main">
+                  <span class="action-row-title">Create restore point</span>
+                  <span class="action-row-text">Save a restore point before changes</span>
+                </span>
+                <span class="action-row-arrow">Run</span>
+              </button>
+              <button class="action-row" id="quickFlushDns">
+                <span class="action-row-main">
+                  <span class="action-row-title">Flush DNS cache</span>
+                  <span class="action-row-text">Clear DNS resolver cache</span>
+                </span>
+                <span class="action-row-arrow">Run</span>
+              </button>
+              <button class="action-row" id="quickTemp">
+                <span class="action-row-main">
+                  <span class="action-row-title">Clean temp files</span>
+                  <span class="action-row-text">Remove temporary files</span>
+                </span>
+                <span class="action-row-arrow">Run</span>
+              </button>
+              <button class="action-row" id="quickUltimatePlan">
+                <span class="action-row-main">
+                  <span class="action-row-title">Ultimate Performance plan</span>
+                  <span class="action-row-text">Enable the high performance power plan</span>
+                </span>
+                <span class="action-row-arrow">Apply</span>
+              </button>
+              <button class="action-row" id="quickRestartExplorer">
+                <span class="action-row-main">
+                  <span class="action-row-title">Restart Explorer</span>
+                  <span class="action-row-text">Apply visual tweaks and refresh the shell</span>
+                </span>
+                <span class="action-row-arrow">Run</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">System</h2>
+                <p class="panel-sub">Device information.</p>
+              </div>
+              <button class="btn btn-small" id="btnRefreshInfo">Refresh</button>
+            </div>
+            <div class="info-list" id="systemInfo">
+              <div class="info-row"><span class="info-key">Loading</span><span class="info-val">Please wait</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Activity</h2>
+              <p class="panel-sub">Recent actions.</p>
+            </div>
+            <button class="btn btn-small" id="btnClearLog">Clear</button>
+          </div>
+          <div class="log" id="log"></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-optimize">
+        <div class="section-block">
+          <div class="section-head">
+            <p class="section-kicker">PERFORMANCE</p>
+            <h2 class="section-title">Make Windows feel lighter</h2>
+            <p class="section-sub">Responsiveness and background overhead.</p>
+          </div>
+          <div class="tweak-list" id="list-performance"></div>
+        </div>
+        <div class="section-block">
+          <div class="section-head">
+            <p class="section-kicker">GAMING</p>
+            <h2 class="section-title">Focus on gameplay</h2>
+            <p class="section-sub">Latency and distractions.</p>
+          </div>
+          <div class="tweak-list" id="list-gaming"></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-privacy">
+        <div class="section-block">
+          <div class="section-head">
+            <p class="section-kicker">PRIVACY</p>
+            <h2 class="section-title">Reduce tracking and noise</h2>
+            <p class="section-sub">Telemetry, suggestions, and personalization.</p>
+          </div>
+          <div class="tweak-list" id="list-privacy"></div>
+        </div>
+        <div class="section-block">
+          <div class="section-head">
+            <p class="section-kicker">NETWORK</p>
+            <h2 class="section-title">Network tools</h2>
+            <p class="section-sub">Fixes and DNS options.</p>
+          </div>
+          <div class="tweak-list" id="list-network"></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-maintenance">
+        <div class="section-block">
+          <div class="section-head">
+            <p class="section-kicker">CLEANUP</p>
+            <h2 class="section-title">Free up space</h2>
+            <p class="section-sub">Remove temporary clutter safely.</p>
+          </div>
+          <div class="tweak-list" id="list-cleanup"></div>
+        </div>
+        <div class="section-block">
+          <div class="section-head">
+            <p class="section-kicker">SYSTEM</p>
+            <h2 class="section-title">Useful system controls</h2>
+            <p class="section-sub">Quality of life settings and restore point.</p>
+          </div>
+          <div class="tweak-list" id="list-system"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
+
+
+

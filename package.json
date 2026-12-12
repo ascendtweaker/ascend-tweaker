@@ -1,0 +1,63 @@
+{
+  "name": "ascend-tweaker",
+  "version": "0.0.11",
+  "description": "Ascend Tweaker for Windows",
+  "main": "src/main.js",
+  "author": "Ascend Project",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "pack": "node scripts/build.js dir",
+    "dist": "node scripts/build.js dist"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.ascendproject.tweaker",
+    "productName": "Ascend Tweaker",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Ascend-Installer-${version}.${ext}",
+      "requestedExecutionLevel": "requireAdministrator",
+      "signAndEditExecutable": false,
+      "verifyUpdateCodeSignature": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Ascend Tweaker",
+      "artifactName": "Ascend-Installer-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Ascend-Portable-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "ascendtweaker",
+        "repo": "ascend-tweaker"
+      }
+    ],
+    "forceCodeSigning": false
+  }
+}
