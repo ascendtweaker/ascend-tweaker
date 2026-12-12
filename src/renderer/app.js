@@ -867,7 +867,7 @@ async function refreshInfo() {
   }
 
   const rows = [
-    ['App version', '0.0.21'],
+    ['App version', '0.0.22'],
     ['System', 'Reading...']
   ]
   render(rows)
@@ -879,7 +879,7 @@ async function refreshInfo() {
         new Promise((resolve) => setTimeout(() => resolve(null), 2500))
       ])
       if (info) {
-        rows[0] = ['App version', info.version || '0.0.21']
+        rows[0] = ['App version', info.version || '0.0.22']
         rows[1] = ['Platform', (info.platform || '') + ' ' + (info.arch || '')]
         rows[2] = ['Administrator', info.isAdmin ? 'Yes' : 'No']
         const v = document.getElementById('appVersion')
