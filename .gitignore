@@ -1,6 +1,6 @@
 ﻿node_modules/
 dist/
-dist-packager/
+dist-packager*/
 scripts/upload.cjs
 scripts/p*.cjs
 scripts/tmp_patch*.cjs
@@ -8,3 +8,4 @@ scripts/tmp_patch*.cjs
 .DS_Store
 Thumbs.db
 .env
+

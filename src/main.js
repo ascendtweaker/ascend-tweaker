@@ -38,6 +38,10 @@ function runCommand(command) {
 }
 
 function getIconPath() {
+  const pngPath = path.join(__dirname, '..', 'assets', 'icon.png')
+  if (fs.existsSync(pngPath)) return pngPath
+  const icoPath = path.join(__dirname, '..', 'assets', 'icon.ico')
+  if (fs.existsSync(icoPath)) return icoPath
   const svgPath = path.join(__dirname, '..', 'assets', 'icon.svg')
   if (fs.existsSync(svgPath)) return svgPath
   return undefined
@@ -45,14 +49,18 @@ function getIconPath() {
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 1280,
-    height: 820,
-    minWidth: 1040,
-    minHeight: 700,
-    backgroundColor: '#090b10',
+    width: 920,
+    height: 600,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    frame: false,
+    backgroundColor: '#0a0a0c',
     show: false,
     autoHideMenuBar: true,
     title: 'Ascend Tweaker',
+    icon: getIconPath(),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -67,6 +75,8 @@ function createWindow() {
     mainWindow.show()
   })
 
+  mainWindow.on('maximize', () => { if (mainWindow) mainWindow.unmaximize() })
+  mainWindow.on('enter-full-screen', () => { if (mainWindow) mainWindow.setFullScreen(false) })
   mainWindow.on('close', (event) => {
     const state = loadState()
     const minimizeToTray = state.settings ? state.settings.minimizeToTray !== false : true
@@ -82,27 +92,19 @@ function createWindow() {
 }
 
 function createTray() {
-  const icon = nativeImage.createFromPath(getIconPath() || '')
-  const trayIcon = icon.isEmpty() ? nativeImage.createEmpty() : icon.resize({ width: 16, height: 16 })
+  const iconPath = getIconPath() || path.join(__dirname, '..', 'assets', 'icon.png')
+  let trayIcon = nativeImage.createFromPath(iconPath)
+  if (trayIcon.isEmpty()) {
+    trayIcon = nativeImage.createFromPath(process.execPath)
+  }
+  if (!trayIcon.isEmpty()) {
+    trayIcon = trayIcon.resize({ width: 16, height: 16, quality: 'best' })
+  }
   tray = new Tray(trayIcon)
   const contextMenu = Menu.buildFromTemplate([
-    {
-      label: 'Open Ascend Tweaker',
-      click: () => {
-        if (mainWindow) {
-          mainWindow.show()
-          mainWindow.focus()
-        }
-      }
-    },
+    { label: 'Open Ascend Tweaker', click: () => { if (mainWindow) { mainWindow.show(); mainWindow.focus() } } },
     { type: 'separator' },
-    {
-      label: 'Quit',
-      click: () => {
-        allowQuit = true
-        app.quit()
-      }
-    }
+    { label: 'Quit', click: () => { allowQuit = true; app.quit() } }
   ])
   tray.setToolTip('Ascend Tweaker')
   tray.setContextMenu(contextMenu)
@@ -179,23 +181,20 @@ function setupIpc() {
 }
 
 async function isAdmin() {
-  const result = await runCommand('([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)')
-  return String(result.output || '').trim().toLowerCase() === 'true'
+  try {
+    require('child_process').execFileSync('net', ['session'], { stdio: 'ignore', windowsHide: true })
+    return true
+  } catch (e) {
+    return false
+  }
 }
 
 function relaunchAsAdmin() {
   const exe = process.execPath
-  const args = process.argv.slice(1)
-  const escapedExe = exe.replace(/'/g, "''")
-  const argList = args.length
-    ? " -ArgumentList " + args.map((a) => "'" + String(a).replace(/'/g, "''") + "'").join(',')
-    : ''
-  const script = "Start-Process -FilePath '" + escapedExe + "'" + argList + " -Verb RunAs"
-  spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script], {
-    detached: true,
-    stdio: 'ignore',
-    windowsHide: true
-  }).unref()
+  const tmp = path.join(app.getPath('temp'), 'ascend-elevate.vbs')
+  const content = 'Set UAC = CreateObject("Shell.Application")\r\nUAC.ShellExecute "' + exe.replace(/"/g, '""') + '", "", "", "runas", 1\r\n'
+  fs.writeFileSync(tmp, content, 'utf8')
+  spawn('wscript.exe', [tmp], { detached: true, stdio: 'ignore', windowsHide: true }).unref()
 }
 
 const gotLock = app.requestSingleInstanceLock()
@@ -214,21 +213,9 @@ if (!gotLock) {
     setupIpc()
     const admin = await isAdmin()
     if (!admin) {
-      const choice = await dialog.showMessageBox({
-        type: 'warning',
-        title: 'Ascend Tweaker',
-        message: 'Administrator access required',
-        detail: 'Ascend Tweaker needs to be run as administrator so system tweaks can be applied correctly.',
-        buttons: ['Run as administrator', 'Quit'],
-        defaultId: 0,
-        cancelId: 1,
-        noLink: true
-      })
-      if (choice.response === 0) {
-        relaunchAsAdmin()
-      }
+      relaunchAsAdmin()
       allowQuit = true
-      app.quit()
+      setTimeout(() => app.quit(), 800)
       return
     }
     createWindow()
@@ -244,5 +231,10 @@ app.on('window-all-closed', () => {
     if (allowQuit) app.quit()
   }
 })
+
+
+
+
+
 
 

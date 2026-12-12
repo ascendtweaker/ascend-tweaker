@@ -10,6 +10,14 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <div class="titlebar">
+    <div class="titlebar-drag">
+      <span class="titlebar-title">Ascend Tweaker</span>
+    </div>
+    <button class="titlebar-btn" id="btnClose" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
   <div class="app">
     <aside class="sidebar">
       <div class="brand">
@@ -47,105 +55,49 @@
     <main class="main">
       <header class="topbar">
         <div>
+          <button class="back-btn" id="btnBack" type="button">Back</button>
           <p class="eyebrow" id="pageEyebrow">OVERVIEW</p>
           <h1 class="page-title" id="pageTitle">Dashboard</h1>
-          <p class="page-subtitle" id="pageSubtitle">A clean workspace for performance, privacy, and control.</p>
+          <p class="page-subtitle" id="pageSubtitle">Choose a category.</p>
         </div>
         <div class="topbar-actions">
           <div class="search-wrap">
             <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input id="searchInput" class="search-input" type="text" placeholder="Search tweaks" spellcheck="false" />
           </div>
-          <button class="btn btn-ghost" id="btnQuit">Quit</button>
         </div>
       </header>
 
       <section class="page active" id="page-dashboard">
-        <div class="stats">
-          <div class="stat">
-            <span class="stat-label">Available tweaks</span>
-            <span class="stat-value" id="statTotal">0</span>
-          </div>
-          <div class="stat">
-            <span class="stat-label">Applied</span>
-            <span class="stat-value" id="statApplied">0</span>
-          </div>
-          <div class="stat">
-            <span class="stat-label">Mode</span>
-            <span class="stat-value stat-value-text">All free</span>
-          </div>
+        <div class="dash-tiles">
+          <button class="dash-tile" data-goto="optimize">
+            <span class="dash-tile-title">Optimizations</span>
+            <span class="dash-tile-sub">Performance and gaming tweaks</span>
+          </button>
+          <button class="dash-tile" data-goto="privacy">
+            <span class="dash-tile-title">Privacy</span>
+            <span class="dash-tile-sub">Privacy and network controls</span>
+          </button>
+          <button class="dash-tile" data-goto="maintenance">
+            <span class="dash-tile-title">Maintenance</span>
+            <span class="dash-tile-sub">Cleanup and system tools</span>
+          </button>
+          <button class="dash-tile" id="tileHardware">
+            <span class="dash-tile-title">Hardware</span>
+            <span class="dash-tile-sub">View your PC specs</span>
+          </button>
         </div>
 
-        <div class="content-grid">
-          <div class="panel">
-            <div class="panel-head">
-              <div>
-                <h2 class="panel-title">Quick actions</h2>
-                <p class="panel-sub">Common tasks, one click.</p>
-              </div>
-            </div>
-            <div class="actions-list">
-              <button class="action-row" id="quickRestorePoint">
-                <span class="action-row-main">
-                  <span class="action-row-title">Create restore point</span>
-                  <span class="action-row-text">Save a restore point before changes</span>
-                </span>
-                <span class="action-row-arrow">Run</span>
-              </button>
-              <button class="action-row" id="quickFlushDns">
-                <span class="action-row-main">
-                  <span class="action-row-title">Flush DNS cache</span>
-                  <span class="action-row-text">Clear DNS resolver cache</span>
-                </span>
-                <span class="action-row-arrow">Run</span>
-              </button>
-              <button class="action-row" id="quickTemp">
-                <span class="action-row-main">
-                  <span class="action-row-title">Clean temp files</span>
-                  <span class="action-row-text">Remove temporary files</span>
-                </span>
-                <span class="action-row-arrow">Run</span>
-              </button>
-              <button class="action-row" id="quickUltimatePlan">
-                <span class="action-row-main">
-                  <span class="action-row-title">Ultimate Performance plan</span>
-                  <span class="action-row-text">Enable the high performance power plan</span>
-                </span>
-                <span class="action-row-arrow">Apply</span>
-              </button>
-              <button class="action-row" id="quickRestartExplorer">
-                <span class="action-row-main">
-                  <span class="action-row-title">Restart Explorer</span>
-                  <span class="action-row-text">Apply visual tweaks and refresh the shell</span>
-                </span>
-                <span class="action-row-arrow">Run</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-head">
-              <div>
-                <h2 class="panel-title">System</h2>
-                <p class="panel-sub">Device information.</p>
-              </div>
-              <button class="btn btn-small" id="btnRefreshInfo">Refresh</button>
-            </div>
-            <div class="info-list" id="systemInfo">
-              <div class="info-row"><span class="info-key">Loading</span><span class="info-val">Please wait</span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel">
+        <div class="panel panel-log-compact">
           <div class="panel-head">
             <div>
-              <h2 class="panel-title">Activity</h2>
-              <p class="panel-sub">Recent actions.</p>
+              <h2 class="panel-title">System</h2>
+              <p class="panel-sub">Your PC at a glance.</p>
             </div>
-            <button class="btn btn-small" id="btnClearLog">Clear</button>
           </div>
-          <div class="log" id="log"></div>
+          <div class="info-list" id="systemInfo">
+            <div class="info-row"><span class="info-key">Status</span><span class="info-val">Loading...</span></div>
+          </div>
         </div>
       </section>
 
@@ -210,6 +162,8 @@
   <script src="./app.js"></script>
 </body>
 </html>
+
+
 
 
 

@@ -151,6 +151,87 @@ const TWEAKS = [
     revert: 'reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl" /v Win32PrioritySeparation /t REG_DWORD /d 2 /f'
   },
   {
+    id: 'perf_widgets',
+    category: 'performance',
+    name: 'Disable widgets',
+    description: 'Turns off widgets to reduce background activity.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v TaskbarDa /t REG_DWORD /d 0 /f; reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh" /v AllowNewsAndInterests /t REG_DWORD /d 0 /f',
+    revert: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v TaskbarDa /t REG_DWORD /d 1 /f; reg delete "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh" /v AllowNewsAndInterests /f'
+  },
+  {
+    id: 'perf_tips',
+    category: 'performance',
+    name: 'Disable tips and suggestions',
+    description: 'Stops Windows tips, suggestions, and welcome experiences.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager" /v SubscribedContent-338389Enabled /t REG_DWORD /d 0 /f; reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager" /v SubscribedContent-310093Enabled /t REG_DWORD /d 0 /f; reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager" /v SoftLandingEnabled /t REG_DWORD /d 0 /f',
+    revert: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager" /v SubscribedContent-338389Enabled /t REG_DWORD /d 1 /f; reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager" /v SubscribedContent-310093Enabled /t REG_DWORD /d 1 /f; reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager" /v SoftLandingEnabled /t REG_DWORD /d 1 /f'
+  },
+  {
+    id: 'perf_search_web',
+    category: 'performance',
+    name: 'Disable web results in Search',
+    description: 'Keeps Windows Search focused on local results.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer" /v DisableSearchBoxSuggestions /t REG_DWORD /d 1 /f; reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search" /v ConnectedSearchUseWeb /t REG_DWORD /d 0 /f',
+    revert: 'reg add "HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer" /v DisableSearchBoxSuggestions /t REG_DWORD /d 0 /f; reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search" /v ConnectedSearchUseWeb /t REG_DWORD /d 1 /f'
+  },
+  {
+    id: 'perf_sysmain',
+    category: 'performance',
+    name: 'Disable SysMain service',
+    description: 'Disables SysMain (Superfetch) which can cause disk usage on some PCs.',
+    type: 'toggle',
+    apply: 'sc stop SysMain; sc config SysMain start= disabled',
+    revert: 'sc config SysMain start= auto; sc start SysMain'
+  },
+  {
+    id: 'perf_wer',
+    category: 'performance',
+    name: 'Disable Windows Error Reporting',
+    description: 'Disables error reporting service to reduce background noise.',
+    type: 'toggle',
+    apply: 'reg add "HKLM\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting" /v Disabled /t REG_DWORD /d 1 /f',
+    revert: 'reg add "HKLM\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting" /v Disabled /t REG_DWORD /d 0 /f'
+  },
+  {
+    id: 'perf_sticky_keys',
+    category: 'performance',
+    name: 'Disable Sticky Keys prompt',
+    description: 'Prevents the Sticky Keys popup when pressing Shift repeatedly.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Control Panel\\Accessibility\\StickyKeys" /v Flags /t REG_SZ /d 506 /f',
+    revert: 'reg add "HKCU\\Control Panel\\Accessibility\\StickyKeys" /v Flags /t REG_SZ /d 510 /f'
+  },
+  {
+    id: 'perf_game_bar',
+    category: 'gaming',
+    name: 'Disable Xbox Game Bar',
+    description: 'Turns off Game Bar overlays and background hooks.',
+    type: 'toggle',
+    apply: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR" /v AppCaptureEnabled /t REG_DWORD /d 0 /f; reg add "HKCU\\System\\GameConfigStore" /v GameDVR_Enabled /t REG_DWORD /d 0 /f; reg add "HKCU\\Software\\Microsoft\\GameBar" /v UseNexusForGameBarEnabled /t REG_DWORD /d 0 /f',
+    revert: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR" /v AppCaptureEnabled /t REG_DWORD /d 1 /f; reg add "HKCU\\System\\GameConfigStore" /v GameDVR_Enabled /t REG_DWORD /d 1 /f; reg add "HKCU\\Software\\Microsoft\\GameBar" /v UseNexusForGameBarEnabled /t REG_DWORD /d 1 /f'
+  },
+  {
+    id: 'perf_network_throttling',
+    category: 'performance',
+    name: 'Disable network throttling',
+    description: 'Removes the default network throttling limit for multimedia/games.',
+    type: 'toggle',
+    apply: 'reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile" /v NetworkThrottlingIndex /t REG_DWORD /d 4294967295 /f',
+    revert: 'reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile" /v NetworkThrottlingIndex /t REG_DWORD /d 10 /f'
+  },
+  {
+    id: 'perf_system_responsiveness',
+    category: 'performance',
+    name: 'Optimize system responsiveness',
+    description: 'Sets system profile responsiveness for better foreground performance.',
+    type: 'toggle',
+    apply: 'reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile" /v SystemResponsiveness /t REG_DWORD /d 0 /f',
+    revert: 'reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile" /v SystemResponsiveness /t REG_DWORD /d 20 /f'
+  },
+  {
     id: 'privacy_telemetry',
     category: 'privacy',
     name: 'Disable telemetry (policy)',
@@ -540,9 +621,11 @@ function setEmptyLog() {
 }
 
 function updateStats() {
-  $('statTotal').textContent = String(TWEAKS.length)
+  const total = document.getElementById('statTotal')
+  const applied = document.getElementById('statApplied')
+  if (total) total.textContent = String(TWEAKS.length)
   const appliedCount = Object.keys(state.applied).filter((k) => state.applied[k]).length
-  $('statApplied').textContent = String(appliedCount)
+  if (applied) applied.textContent = String(appliedCount)
 }
 
 async function persist() {
@@ -702,82 +785,129 @@ async function handleAction(tweak) {
   }
 }
 
+function showPage(page) {
+  const items = Array.from(document.querySelectorAll('.nav-item'))
+  items.forEach((i) => i.classList.toggle('active', i.dataset.page === page))
+  document.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.id === 'page-' + page))
+  const meta = PAGES[page]
+  if (meta) {
+    const t = document.getElementById('pageTitle')
+    const sub = document.getElementById('pageSubtitle')
+    const e = document.getElementById('pageEyebrow')
+    if (t) t.textContent = meta.title
+    if (sub) sub.textContent = meta.subtitle
+    if (e) e.textContent = meta.eyebrow || ''
+  }
+  const back = document.getElementById('btnBack')
+  if (back) back.classList.toggle('show', page !== 'dashboard')
+  const search = document.querySelector('.search-wrap')
+  if (search) search.style.display = page === 'dashboard' ? 'none' : ''
+}
+
 function setupNav() {
   const items = Array.from(document.querySelectorAll('.nav-item'))
   items.forEach((item) => {
     item.addEventListener('click', () => {
       const page = item.dataset.page
       if (!page) return
-      items.forEach((i) => i.classList.toggle('active', i === item))
-      document.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.id === 'page-' + page))
-      const meta = PAGES[page]
-      if (meta) {
-        $('pageTitle').textContent = meta.title
-        $('pageSubtitle').textContent = meta.subtitle
-      }
+      showPage(page)
     })
+  })
+  document.querySelectorAll('[data-goto]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const page = el.getAttribute('data-goto')
+      if (page) showPage(page)
+    })
+  })
+  const back = document.getElementById('btnBack')
+  if (back) back.addEventListener('click', () => showPage('dashboard'))
+  const hw = document.getElementById('tileHardware')
+  if (hw) hw.addEventListener('click', () => {
+    const panel = document.getElementById('systemInfo')
+    if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' })
   })
 }
 
 async function refreshInfo() {
-  const box = $('systemInfo')
-  box.innerHTML = ''
-  const rows = []
+  const box = document.getElementById('systemInfo')
+  if (!box) return
+  const render = (rows) => {
+    box.innerHTML = ''
+    for (const [k, v] of rows) {
+      const row = document.createElement('div')
+      row.className = 'info-row'
+      const key = document.createElement('span')
+      key.className = 'info-key'
+      key.textContent = k
+      const val = document.createElement('span')
+      val.className = 'info-val'
+      val.textContent = v
+      row.appendChild(key)
+      row.appendChild(val)
+      box.appendChild(row)
+    }
+  }
+
+  const rows = [
+    ['App version', '0.0.15'],
+    ['System', 'Reading...']
+  ]
+  render(rows)
+
   try {
-    const info = await window.ascend.getInfo()
-    rows.push(['App version', info.version || '0.0.12'])
-    rows.push(['Platform', (info.platform || '') + ' ' + (info.arch || '')])
-    rows.push(['Administrator', info.isAdmin ? 'Yes' : 'No'])
-    const v = document.getElementById('appVersion')
-    if (v && info.version) v.textContent = 'v' + info.version
-  } catch (error) {
-    rows.push(['App version', '0.0.12'])
-  }
+    if (window.ascend && typeof window.ascend.getInfo === 'function') {
+      const info = await Promise.race([
+        window.ascend.getInfo(),
+        new Promise((resolve) => setTimeout(() => resolve(null), 2500))
+      ])
+      if (info) {
+        rows[0] = ['App version', info.version || '0.0.15']
+        rows[1] = ['Platform', (info.platform || '') + ' ' + (info.arch || '')]
+        rows[2] = ['Administrator', info.isAdmin ? 'Yes' : 'No']
+        const v = document.getElementById('appVersion')
+        if (v && info.version) v.textContent = 'v' + info.version
+        render(rows)
+      }
+    }
+  } catch (e) {}
 
-  const sys = await window.ascend.runCommand("$os = Get-CimInstance Win32_OperatingSystem; $cs = Get-CimInstance Win32_ComputerSystem; $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1; $ram = [math]::Round($cs.TotalPhysicalMemory / 1GB, 1); Write-Output ($os.Caption + '|' + $os.Version + '|' + $cpu.Name + '|' + $ram + ' GB')")
-  if (sys && sys.ok && sys.output) {
-    const parts = sys.output.split('|')
-    rows.push(['Windows', parts[0] || 'Unknown'])
-    rows.push(['Version', parts[1] || 'Unknown'])
-    rows.push(['CPU', parts[2] || 'Unknown'])
-    rows.push(['RAM', parts[3] || 'Unknown'])
-  } else {
-    rows.push(['Windows', 'Unavailable'])
-    rows.push(['Admin', 'Run as administrator for full access'])
-  }
+  try {
+    if (window.ascend && typeof window.ascend.runCommand === 'function') {
+      const sys = await Promise.race([
+        window.ascend.runCommand("$os = Get-CimInstance Win32_OperatingSystem; $cs = Get-CimInstance Win32_ComputerSystem; $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1; $ram = [math]::Round($cs.TotalPhysicalMemory / 1GB, 1); Write-Output ($os.Caption + '|' + $os.Version + '|' + $cpu.Name + '|' + $ram + ' GB')"),
+        new Promise((resolve) => setTimeout(() => resolve(null), 5000))
+      ])
+      if (sys && sys.ok && sys.output) {
+        const parts = String(sys.output).trim().split('|')
+        rows.push(['Windows', parts[0] || 'Unknown'])
+        rows.push(['Version', parts[1] || 'Unknown'])
+        rows.push(['CPU', parts[2] || 'Unknown'])
+        rows.push(['RAM', parts[3] || 'Unknown'])
+        render(rows)
+        return
+      }
+    }
+  } catch (e) {}
 
-  for (const [k, v] of rows) {
-    const row = document.createElement('div')
-    row.className = 'info-row'
-    const key = document.createElement('span')
-    key.className = 'info-key'
-    key.textContent = k
-    const val = document.createElement('span')
-    val.className = 'info-val'
-    val.textContent = v
-    row.appendChild(key)
-    row.appendChild(val)
-    box.appendChild(row)
+  if (rows.length < 4) {
+    rows.push(['System', 'Unavailable'])
+    render(rows)
   }
 }
 
 function setupQuickActions() {
-  $('quickRestorePoint').addEventListener('click', () => {
-    const t = TWEAKS.find((x) => x.id === 'sys_restore_point')
-    if (t) handleAction(t)
-  })
-  $('quickFlushDns').addEventListener('click', () => {
-    const t = TWEAKS.find((x) => x.id === 'net_flush_dns')
-    if (t) handleAction(t)
-  })
-  $('quickTemp').addEventListener('click', () => {
-    const t = TWEAKS.find((x) => x.id === 'cleanup_temp')
-    if (t) handleAction(t)
-  })
-  $('quickUltimatePlan').addEventListener('click', () => {
-    const t = TWEAKS.find((x) => x.id === 'perf_ultimate_plan')
-    if (t) handleAction(t)
-  })
+  const bind = (id, tweakId) => {
+    const el = document.getElementById(id)
+    if (!el) return
+    el.addEventListener('click', () => {
+      const t = TWEAKS.find((x) => x.id === tweakId)
+      if (t) handleAction(t)
+    })
+  }
+  bind('quickRestorePoint', 'sys_restore_point')
+  bind('quickFlushDns', 'net_flush_dns')
+  bind('quickTemp', 'cleanup_temp')
+  bind('quickUltimatePlan', 'perf_ultimate_plan')
 }
 
 function setupSearch() {
@@ -817,21 +947,16 @@ function setupSearch() {
 }
 
 function setupTopbar() {
-  $('btnMinimize').addEventListener('click', async () => {
-    await window.ascend.minimize()
-  })
-  $('btnQuit').addEventListener('click', async () => {
-    const confirm = await window.ascend.confirm({
-      title: 'Quit Ascend Tweaker',
-      message: 'Quit the application?',
-      detail: 'Ascend Tweaker will stop running in the tray.'
-    })
-    if (confirm && confirm.confirmed) {
-      await window.ascend.quit()
-    }
-  })
-  $('btnRefreshInfo').addEventListener('click', refreshInfo)
-  $('btnClearLog').addEventListener('click', setEmptyLog)
+  const closeBtn = document.getElementById('btnClose')
+  if (closeBtn) closeBtn.addEventListener('click', () => window.close())
+  const minBtn = document.getElementById('btnMinimize')
+  if (minBtn) minBtn.addEventListener('click', async () => { await window.ascend.minimize() })
+  const quitBtn = document.getElementById('btnQuit')
+  if (quitBtn) quitBtn.addEventListener('click', async () => { await window.ascend.quit() })
+  const refreshBtn = document.getElementById('btnRefreshInfo')
+  if (refreshBtn) refreshBtn.addEventListener('click', refreshInfo)
+  const clearBtn = document.getElementById('btnClearLog')
+  if (clearBtn) clearBtn.addEventListener('click', setEmptyLog)
   setupSearch()
 }
 
@@ -846,17 +971,35 @@ async function loadState() {
 }
 
 async function init() {
-  setupNav()
-  setupTopbar()
-  setupQuickActions()
-  setEmptyLog()
-  await loadState()
-  renderTweaks()
-  updateStats()
-  refreshInfo()
+  try { setupNav() } catch (e) { console.error(e) }
+  try { setupTopbar() } catch (e) { console.error(e) }
+  try { setupQuickActions() } catch (e) { console.error(e) }
+  try { setEmptyLog() } catch (e) { console.error(e) }
+  try { renderTweaks() } catch (e) { console.error(e) }
+  try { updateStats() } catch (e) { console.error(e) }
+  try { showPage('dashboard') } catch (e) { console.error(e) }
+  try { loadState().then(() => { renderTweaks(); updateStats() }).catch(() => {}) } catch (e) {}
+  try { refreshInfo().catch(() => {}) } catch (e) {}
 }
 
-document.addEventListener('DOMContentLoaded', init)
+window.addEventListener('error', (e) => {
+  const box = document.getElementById('systemInfo')
+  if (box) {
+    const msg = (e && e.message) ? e.message : 'Script error'
+    box.innerHTML = '<div class="info-row"><span class="info-key">Status</span><span class="info-val">' + msg + '</span></div>'
+  }
+})
+
+if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init) } else { init() }
+
+
+
+
+
+
+
+
+
 
 
 
