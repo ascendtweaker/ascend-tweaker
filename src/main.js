@@ -186,16 +186,16 @@ async function isAdmin() {
 function relaunchAsAdmin() {
   const exe = process.execPath
   const args = process.argv.slice(1)
+  const escapedExe = exe.replace(/'/g, "''")
   const argList = args.length
-    ? "-ArgumentList " + args.map((a) => "'" + String(a).replace(/'/g, "''") + "'").join(',')
+    ? " -ArgumentList " + args.map((a) => "'" + String(a).replace(/'/g, "''") + "'").join(',')
     : ''
-  const script = "Start-Process -FilePath '" + exe.replace(/'/g, "''") + "' " + argList + " -Verb RunAs"
-  const child = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-Command', script], {
+  const script = "Start-Process -FilePath '" + escapedExe + "'" + argList + " -Verb RunAs"
+  spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script], {
     detached: true,
     stdio: 'ignore',
     windowsHide: true
-  })
-  child.unref()
+  }).unref()
 }
 
 const gotLock = app.requestSingleInstanceLock()
@@ -244,4 +244,5 @@ app.on('window-all-closed', () => {
     if (allowQuit) app.quit()
   }
 })
+
 
