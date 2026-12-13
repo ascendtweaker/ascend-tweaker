@@ -11,3 +11,5 @@ Thumbs.db
 
 dist-final*/
 apply-uac.bat
+dist-*/
+_debug.js

@@ -13,7 +13,7 @@
         <img src="../../assets/icon.png" alt="" class="titlebar-logo" />
         <span class="titlebar-title">Ascend Tweaker</span>
       </span>
-      <span class="titlebar-version" id="titlebarVersion">v0.0.31</span>
+      <span class="titlebar-version" id="titlebarVersion">v0.1.0</span>
     </div>
     <button class="titlebar-btn" id="btnClose" aria-label="Close">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18"/></svg>
@@ -49,7 +49,7 @@
 
       <div class="sidebar-foot">
         <p class="sidebar-note">All features free</p>
-        <p class="sidebar-meta" id="appVersion">v0.0.31</p>
+        <p class="sidebar-meta" id="appVersion">v0.1.0</p>
       </div>
     </aside>
 
@@ -119,7 +119,7 @@
             <span class="dash-tile-title">Maintenance</span>
             <span class="dash-tile-sub">Cleanup and system tools</span>
           </button>
-          <button class="dash-tile" id="tileHardware">
+          <button class="dash-tile" data-goto="hardware">
             <div class="dash-tile-top">
               <span class="dash-tile-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
@@ -130,11 +130,13 @@
             <span class="dash-tile-sub">View your PC specs</span>
           </button>
         </div>
+      </section>
 
+      <section class="page" id="page-hardware">
         <div class="panel panel-system">
           <div class="panel-head">
             <div>
-              <h2 class="panel-title">System</h2>
+              <h2 class="panel-title">Hardware</h2>
               <p class="panel-sub">Your PC at a glance.</p>
             </div>
             <button class="btn btn-small" id="btnRefreshInfo" type="button">Refresh</button>
@@ -142,17 +144,6 @@
           <div class="info-list" id="systemInfo">
             <div class="info-row"><span class="info-key">Status</span><span class="info-val">Loading...</span></div>
           </div>
-        </div>
-
-        <div class="panel panel-system panel-activity">
-          <div class="panel-head">
-            <div>
-              <h2 class="panel-title">Activity</h2>
-              <p class="panel-sub">Recent actions and results.</p>
-            </div>
-            <button class="btn btn-small" id="btnClearLog" type="button">Clear</button>
-          </div>
-          <div class="log" id="log"></div>
         </div>
       </section>
 
@@ -210,6 +201,17 @@
             <p class="section-sub">Quality of life settings and restore point.</p>
           </div>
           <div class="tweak-list" id="list-system"></div>
+        </div>
+
+        <div class="panel panel-system panel-activity">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Activity</h2>
+              <p class="panel-sub">Recent actions and results.</p>
+            </div>
+            <button class="btn btn-small" id="btnClearLog" type="button">Clear</button>
+          </div>
+          <div class="log" id="log"></div>
         </div>
       </section>
     </main>

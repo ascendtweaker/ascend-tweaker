@@ -2,7 +2,7 @@ const PAGES = {
   dashboard: { title: 'Dashboard', subtitle: 'A clean workspace for performance, privacy, and control.', eyebrow: 'OVERVIEW' },
   optimize: { title: 'Optimize', subtitle: 'Performance and gaming tweaks in one place.', eyebrow: 'OPTIMIZE' },
   privacy: { title: 'Privacy', subtitle: 'Privacy and network controls, neatly grouped.', eyebrow: 'PRIVACY' },
-  maintenance: { title: 'Maintenance', subtitle: 'Cleanup and system tools when you need them.', eyebrow: 'MAINTENANCE' }
+  maintenance: { title: 'Maintenance', subtitle: 'Cleanup and system tools when you need them.', eyebrow: 'MAINTENANCE' },   hardware: { title: 'Hardware', subtitle: 'Your PC specs and system details.', eyebrow: 'HARDWARE' }
 }
 
 const TWEAKS = [
@@ -695,6 +695,24 @@ async function persist() {
   }
 }
 
+const ADVANCED_IDS = ['perf_visual_effects','perf_animations','perf_startup_delay','perf_background_apps','perf_power_throttling','perf_hibernation','perf_ultimate_plan','perf_fast_startup','perf_sysmain','perf_wer','perf_diagtrack','perf_wsearch','perf_delivery_opt','perf_game_priority','perf_network_throttling','perf_system_responsiveness','gaming_hags','gaming_priority','privacy_telemetry','privacy_copilot','sys_classic_context_menu','sys_end_task','sys_restart_explorer','sys_verbose_status','sys_hidden_files','sys_dark_mode']
+const HIGH_IMPACT_IDS = ['perf_sysmain','perf_wsearch','perf_hibernation','perf_ultimate_plan','perf_power_throttling','perf_system_responsiveness','perf_network_throttling','gaming_hags','gaming_priority','perf_game_priority','privacy_telemetry','perf_diagtrack','perf_wer','perf_delivery_opt','privacy_copilot','perf_background_apps','perf_startup_delay','perf_visual_effects']
+const LOW_IMPACT_IDS = ['perf_tips','perf_widgets','perf_search_web','privacy_advertising_id','privacy_feedback','privacy_lock_screen_tips','privacy_search_highlights','privacy_tailored','net_flush_dns','net_dns_cloudflare','net_dns_google','net_dns_auto','sys_show_extensions','sys_clock_seconds','sys_clipboard_history','sys_this_pc_desktop','sys_open_startup_apps','sys_open_windows_update']
+
+function tweakLevel(tweak) {
+  if (tweak.level) return tweak.level
+  if (tweak.type === 'action') return 'Simple'
+  if (tweak.risk === 'Advanced' || !tweak.revert || ADVANCED_IDS.includes(tweak.id)) return 'Advanced'
+  return 'Basic'
+}
+
+function tweakImpact(tweak) {
+  if (tweak.impact) return tweak.impact
+  if (HIGH_IMPACT_IDS.includes(tweak.id)) return 'High'
+  if (LOW_IMPACT_IDS.includes(tweak.id)) return 'Low'
+  return tweak.type === 'action' ? 'Low' : 'Medium'
+}
+
 function renderTweaks() {
   const groups = {}
   for (const tweak of TWEAKS) {
@@ -704,7 +722,11 @@ function renderTweaks() {
   for (const category of Object.keys(groups)) {
     const list = $('list-' + category)
     if (!list) continue
-    const items = groups[category].slice().sort((a, b) => a.name.localeCompare(b.name))
+    const rank = { Simple: 0, Basic: 1, Advanced: 2 }
+    const items = groups[category].slice().sort((a, b) => {
+      const d = (rank[tweakLevel(a)] || 0) - (rank[tweakLevel(b)] || 0)
+      return d !== 0 ? d : a.name.localeCompare(b.name)
+    })
     list.innerHTML = ''
     for (const tweak of items) {
       list.appendChild(renderTweakCard(tweak))
@@ -755,6 +777,16 @@ function renderTweakCard(tweak) {
   nameRow.appendChild(dot)
   nameRow.appendChild(name)
   nameRow.appendChild(badge)
+  const level = tweakLevel(tweak)
+  const levelTag = document.createElement('span')
+  levelTag.className = 'tag level-' + level.toLowerCase()
+  levelTag.textContent = level
+  nameRow.appendChild(levelTag)
+  const impact = tweakImpact(tweak)
+  const impactTag = document.createElement('span')
+  impactTag.className = 'tag impact-' + impact.toLowerCase()
+  impactTag.textContent = impact + ' impact'
+  nameRow.appendChild(impactTag)
 
   const desc = document.createElement('div')
   desc.className = 'tweak-desc'
@@ -781,6 +813,7 @@ function renderTweakCard(tweak) {
     wrap.setAttribute('role', 'switch')
     wrap.setAttribute('aria-checked', state.applied[tweak.id] ? 'true' : 'false')
     wrap.setAttribute('aria-label', tweak.name)
+    if (!tweak.revert) wrap.classList.add('locked')
     const knob = document.createElement('span')
     knob.className = 'switch-knob'
     wrap.appendChild(knob)
@@ -836,13 +869,23 @@ async function handleToggle(tweak) {
 async function handleAction(tweak) {
   const btn = $('btn-' + tweak.id)
   if (!btn) return
-  const confirm = await window.ascend.confirm({
-    title: 'Run action',
-    message: tweak.name,
-    detail: 'This action will run immediately.'
-  })
-  if (!confirm || !confirm.confirmed) return
-
+  if (btn.dataset.armed !== '1') {
+    btn.dataset.armed = '1'
+    btn.dataset.old = btn.textContent
+    btn.textContent = 'Confirm'
+    btn.classList.add('danger')
+    setTimeout(() => {
+      if (btn.dataset.armed === '1') {
+        btn.dataset.armed = '0'
+        btn.textContent = btn.dataset.old || 'Run'
+        btn.classList.remove('danger')
+      }
+    }, 5000)
+    return
+  }
+  btn.dataset.armed = '0'
+  btn.classList.remove('danger')
+  btn.textContent = btn.dataset.old || 'Run'
   btn.classList.add('busy')
   const old = btn.textContent
   btn.textContent = 'Running'
@@ -873,6 +916,8 @@ function showPage(page) {
   if (back) back.classList.toggle('show', page !== 'dashboard')
   const search = document.querySelector('.search-wrap')
   if (search) search.style.display = page === 'dashboard' ? 'none' : ''
+  const main = document.querySelector('.main')
+  if (main) main.classList.toggle('main-locked', page === 'dashboard')
 }
 
 function setupNav() {
@@ -892,12 +937,8 @@ function setupNav() {
   })
   const back = document.getElementById('btnBack')
   if (back) back.addEventListener('click', () => showPage('dashboard'))
-  const hw = document.getElementById('tileHardware')
-  if (hw) hw.addEventListener('click', () => {
-    const panel = document.getElementById('systemInfo')
-    if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    refreshInfo().catch(() => {})
-  })
+  const hwTile = document.querySelector('[data-goto="hardware"]')
+  if (hwTile) hwTile.addEventListener('click', () => { refreshInfo().catch(() => {}) })
 }
 
 async function refreshInfo() {
@@ -921,7 +962,7 @@ async function refreshInfo() {
   }
 
   const rows = [
-    ['App version', '0.0.31'],
+    ['App version', '0.1.0'],
     ['System', 'Reading...']
   ]
   render(rows)
@@ -933,7 +974,7 @@ async function refreshInfo() {
         new Promise((resolve) => setTimeout(() => resolve(null), 2500))
       ])
       if (info) {
-        rows[0] = ['App version', info.version || '0.0.31']
+        rows[0] = ['App version', info.version || '0.1.0']
         rows[1] = ['Platform', (info.platform || '') + ' ' + (info.arch || '')]
         rows[2] = ['Administrator', info.isAdmin ? 'Yes' : 'No']
         const v = document.getElementById('appVersion')
@@ -1041,6 +1082,7 @@ async function loadState() {
     }
   } catch (error) {}
 }
+
 
 async function init() {
   try { setupNav() } catch (e) { console.error(e) }

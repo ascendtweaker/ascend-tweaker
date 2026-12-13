@@ -3,11 +3,20 @@ const path = require('path')
 const fs = require('fs')
 const { exec, spawn } = require('child_process')
 
+app.disableHardwareAcceleration()
+
 let mainWindow = null
 let tray = null
 let allowQuit = false
 
 const statePath = path.join(app.getPath('userData'), 'ascend-state.json')
+
+function debugLog(message) {
+  try {
+    const file = path.join(app.getPath('userData'), 'debug.log')
+    fs.appendFileSync(file, new Date().toISOString() + ' ' + message + '\n')
+  } catch (error) {}
+}
 
 function loadState() {
   try {
@@ -128,7 +137,10 @@ function setupIpc() {
     if (typeof command !== 'string' || !command.trim()) {
       return { ok: false, error: 'Invalid command' }
     }
-    return runCommand(command)
+    debugLog('run: ' + command.slice(0, 160))
+    const result = await runCommand(command)
+    debugLog('run-done ok=' + result.ok + ' ' + String(result.output || result.error || '').slice(0, 160))
+    return result
   })
   ipcMain.handle('app:get-info', async () => {
     let isAdmin = false
@@ -223,27 +235,20 @@ if (!isAdminFast()) {
   app.exit(0)
 }
 
-const gotLock = app.requestSingleInstanceLock()
-if (!gotLock) {
-  app.quit()
-} else {
-  app.on('second-instance', () => {
-    if (mainWindow) {
-      if (mainWindow.isMinimized()) mainWindow.restore()
-      mainWindow.show()
-      mainWindow.focus()
-    }
-  })
+process.on('uncaughtException', (error) => debugLog('uncaughtException: ' + (error && error.stack ? error.stack : error)))
+process.on('unhandledRejection', (error) => debugLog('unhandledRejection: ' + (error && error.stack ? error.stack : error)))
+app.on('render-process-gone', (event, webContents, details) => debugLog('app render-process-gone: ' + JSON.stringify(details)))
+app.on('child-process-gone', (event, details) => debugLog('child-process-gone: ' + JSON.stringify(details)))
 
-  app.whenReady().then(() => {
-    setupIpc()
-    createWindow()
-    createTray()
-    app.on('activate', () => {
-      if (BrowserWindow.getAllWindows().length === 0) createWindow()
-    })
+app.whenReady().then(() => {
+  debugLog('start v' + app.getVersion() + ' ' + process.execPath)
+  setupIpc()
+  createWindow()
+  createTray()
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
-}
+})
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
