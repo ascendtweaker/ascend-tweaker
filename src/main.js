@@ -71,6 +71,8 @@ function createWindow() {
     }
   })
 
+  mainWindow.webContents.on('contextmenu', (event) => { event.preventDefault() })
+
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'))
 
   mainWindow.once('ready-to-show', () => {
@@ -222,6 +224,8 @@ if (!isAdminFast()) {
   relaunchAsAdminEarly()
   app.exit(0)
 }
+
+
 
 const gotLock = app.requestSingleInstanceLock()
 if (!gotLock) {

@@ -1,6 +1,6 @@
 {
   "name": "ascend-tweaker",
-  "version": "0.0.30",
+  "version": "0.0.31",
   "description": "Ascend Tweaker for Windows",
   "main": "src/main.js",
   "author": "Ascend Project",
@@ -12,7 +12,8 @@
   },
   "devDependencies": {
     "electron": "^31.7.7",
-    "electron-builder": "^24.13.3"
+    "electron-builder": "^24.13.3",
+    "rcedit": "^5.0.2"
   },
   "build": {
     "appId": "com.ascendproject.tweaker",

@@ -12,8 +12,8 @@ const TWEAKS = [
     name: 'Best performance visual effects',
     description: 'Adjusts Windows visual effects for responsiveness instead of appearance.',
     type: 'toggle',
-    apply: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects" /v VisualFXSetting /t REG_DWORD /d 2 /f; reg add "HKCU\\Control Panel\\Desktop" /v UserPreferencesMask /t REG_BINARY /d 9012038010000000 /f',
-    revert: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects" /v VisualFXSetting /t REG_DWORD /d 1 /f'
+    apply: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects" /v VisualFXSetting /t REG_DWORD /d 2 /f; reg add "HKCU\\Control Panel\\Desktop" /v UserPreferencesMask /t REG_BINARY /d 9012038010000000 /f; reg add "HKCU\\Control Panel\\Desktop\\WindowMetrics" /v MinAnimate /t REG_SZ /d 0 /f',
+    revert: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects" /v VisualFXSetting /t REG_DWORD /d 1 /f; reg add "HKCU\\Control Panel\\Desktop" /v UserPreferencesMask /t REG_BINARY /d 9E3E078012000000 /f; reg add "HKCU\\Control Panel\\Desktop\\WindowMetrics" /v MinAnimate /t REG_SZ /d 1 /f'
   },
   {
     id: 'perf_transparency',
@@ -275,6 +275,166 @@ const TWEAKS = [
     type: 'toggle',
     apply: 'reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile" /v SystemResponsiveness /t REG_DWORD /d 0 /f',
     revert: 'reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile" /v SystemResponsiveness /t REG_DWORD /d 20 /f'
+  },
+  {
+    id: "perf_prefetch",
+    risk: "Advanced",
+    category: "performance",
+    name: "Disable Prefetch",
+    description: "Turns off Windows prefetching to reduce background disk activity.",
+    type: "toggle",
+    apply: "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters\" /v EnablePrefetcher /t REG_DWORD /d 0 /f; reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters\" /v EnableSuperfetch /t REG_DWORD /d 0 /f",
+    revert: "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters\" /v EnablePrefetcher /t REG_DWORD /d 3 /f; reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters\" /v EnableSuperfetch /t REG_DWORD /d 3 /f"
+  },
+  {
+    id: "perf_maintenance",
+    category: "performance",
+    name: "Disable automatic maintenance",
+    description: "Stops Windows from running scheduled maintenance tasks in the background.",
+    type: "toggle",
+    apply: "reg add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance\" /v MaintenanceDisabled /t REG_DWORD /d 1 /f",
+    revert: "reg add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance\" /v MaintenanceDisabled /t REG_DWORD /d 0 /f"
+  },
+  {
+    id: "perf_mpo",
+    restart: true,
+    category: "performance",
+    name: "Disable Multiplane Overlay (MPO)",
+    description: "Can reduce flicker and stutter on some GPUs and monitors.",
+    type: "toggle",
+    apply: "reg add \"HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm\" /v OverlayTestMode /t REG_DWORD /d 5 /f",
+    revert: "reg delete \"HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm\" /v OverlayTestMode /f"
+  },
+  {
+    id: "perf_edge_preload",
+    recommended: true,
+    category: "performance",
+    name: "Disable Edge background preload",
+    description: "Stops Edge from running and preloading in the background.",
+    type: "toggle",
+    apply: "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge\" /v StartupBoostEnabled /t REG_DWORD /d 0 /f; reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge\" /v BackgroundModeEnabled /t REG_DWORD /d 0 /f",
+    revert: "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge\" /v StartupBoostEnabled /t REG_DWORD /d 1 /f; reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge\" /v BackgroundModeEnabled /t REG_DWORD /d 1 /f"
+  },
+  {
+    id: "perf_start_ads",
+    category: "performance",
+    name: "Disable Start menu ads",
+    description: "Removes suggestions and promoted apps from the Start menu.",
+    type: "toggle",
+    apply: "reg add \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager\" /v SystemPaneSuggestionsEnabled /t REG_DWORD /d 0 /f; reg add \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager\" /v SubscribedContent-338388Enabled /t REG_DWORD /d 0 /f; reg add \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager\" /v SubscribedContent-338393Enabled /t REG_DWORD /d 0 /f",
+    revert: "reg add \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager\" /v SystemPaneSuggestionsEnabled /t REG_DWORD /d 1 /f; reg add \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager\" /v SubscribedContent-338388Enabled /t REG_DWORD /d 1 /f; reg add \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager\" /v SubscribedContent-338393Enabled /t REG_DWORD /d 1 /f"
+  },
+  {
+    id: "perf_classic_menu",
+    restart: true,
+    category: "performance",
+    name: "Restore classic context menu",
+    description: "Brings back the full right-click menu without the Show more options step.",
+    type: "toggle",
+    apply: "reg add \"HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32\" /ve /t REG_SZ /d \"\" /f",
+    revert: "reg delete \"HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\" /f"
+  },
+  {
+    id: "perf_large_cache",
+    risk: "Advanced",
+    category: "performance",
+    name: "Enable large system cache",
+    description: "Allocates more memory for file caching to speed up disk reads.",
+    type: "toggle",
+    apply: "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\" /v LargeSystemCache /t REG_DWORD /d 1 /f",
+    revert: "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\" /v LargeSystemCache /t REG_DWORD /d 0 /f"
+  },
+  {
+    id: "perf_paging_executive",
+    risk: "Advanced",
+    category: "performance",
+    name: "Keep kernel in RAM (disable paging executive)",
+    description: "Prevents Windows from paging kernel code to disk.",
+    type: "toggle",
+    apply: "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\" /v DisablePagingExecutive /t REG_DWORD /d 1 /f",
+    revert: "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\" /v DisablePagingExecutive /t REG_DWORD /d 0 /f"
+  },
+  {
+    id: "gaming_xbox_services",
+    category: "gaming",
+    name: "Disable Xbox background services",
+    description: "Stops Xbox services that run in the background when not needed.",
+    type: "toggle",
+    apply: "sc stop XblAuthManager; sc config XblAuthManager start= disabled; sc stop XblGameSave; sc config XblGameSave start= disabled; sc stop XboxNetApiSvc; sc config XboxNetApiSvc start= disabled",
+    revert: "sc config XblAuthManager start= demand; sc start XblAuthManager; sc config XblGameSave start= demand; sc start XblGameSave; sc config XboxNetApiSvc start= demand; sc start XboxNetApiSvc"
+  },
+  {
+    id: "gaming_nagle",
+    category: "gaming",
+    name: "Disable Nagle algorithm",
+    description: "Lowers network latency by disabling packet buffering (TCPNoDelay).",
+    type: "toggle",
+    apply: "$if = Get-ChildItem 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces'; foreach($i in $if){ Set-ItemProperty -Path $i.PSPath -Name TcpAckFrequency -Value 1 -Type DWord -ErrorAction SilentlyContinue; Set-ItemProperty -Path $i.PSPath -Name TCPNoDelay -Value 1 -Type DWord -ErrorAction SilentlyContinue; Set-ItemProperty -Path $i.PSPath -Name TcpDelAckTicks -Value 0 -Type DWord -ErrorAction SilentlyContinue }",
+    revert: "$if = Get-ChildItem 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces'; foreach($i in $if){ Set-ItemProperty -Path $i.PSPath -Name TcpAckFrequency -Value 2 -Type DWord -ErrorAction SilentlyContinue; Set-ItemProperty -Path $i.PSPath -Name TCPNoDelay -Value 0 -Type DWord -ErrorAction SilentlyContinue; Set-ItemProperty -Path $i.PSPath -Name TcpDelAckTicks -Value 2 -Type DWord -ErrorAction SilentlyContinue }"
+  },
+  {
+    id: "privacy_cortana",
+    category: "privacy",
+    name: "Disable Cortana",
+    description: "Turns off Cortana and its background presence.",
+    type: "toggle",
+    apply: "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search\" /v AllowCortana /t REG_DWORD /d 0 /f",
+    revert: "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search\" /v AllowCortana /t REG_DWORD /d 1 /f"
+  },
+  {
+    id: "privacy_copilot",
+    recommended: true,
+    category: "privacy",
+    name: "Disable Copilot",
+    description: "Removes Copilot from Windows and its taskbar button.",
+    type: "toggle",
+    apply: "reg add \"HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot\" /v TurnOffWindowsCopilot /t REG_DWORD /d 1 /f; reg add \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\" /v ShowCopilotButton /t REG_DWORD /d 0 /f",
+    revert: "reg add \"HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot\" /v TurnOffWindowsCopilot /t REG_DWORD /d 0 /f; reg add \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\" /v ShowCopilotButton /t REG_DWORD /d 1 /f"
+  },
+  {
+    id: "privacy_recall",
+    category: "privacy",
+    name: "Disable Recall snapshots",
+    description: "Disables Windows Recall AI snapshots.",
+    type: "toggle",
+    apply: "reg add \"HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsAI\" /v DisableAIDataAnalysis /t REG_DWORD /d 1 /f",
+    revert: "reg add \"HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsAI\" /v DisableAIDataAnalysis /t REG_DWORD /d 0 /f"
+  },
+  {
+    id: "privacy_location",
+    category: "privacy",
+    name: "Disable location services",
+    description: "Turns off Windows location tracking.",
+    type: "toggle",
+    apply: "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors\" /v DisableLocation /t REG_DWORD /d 1 /f",
+    revert: "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors\" /v DisableLocation /t REG_DWORD /d 0 /f"
+  },
+  {
+    id: "privacy_activity",
+    category: "privacy",
+    name: "Disable activity history",
+    description: "Stops Windows from collecting and uploading your activity.",
+    type: "toggle",
+    apply: "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System\" /v EnableActivityFeed /t REG_DWORD /d 0 /f; reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System\" /v PublishUserActivities /t REG_DWORD /d 0 /f; reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System\" /v UploadUserActivities /t REG_DWORD /d 0 /f",
+    revert: "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System\" /v EnableActivityFeed /t REG_DWORD /d 1 /f; reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System\" /v PublishUserActivities /t REG_DWORD /d 1 /f; reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System\" /v UploadUserActivities /t REG_DWORD /d 1 /f"
+  },
+  {
+    id: "net_dns_cloudflare",
+    category: "network",
+    name: "Set Cloudflare DNS",
+    description: "Sets 1.1.1.1 and 1.0.0.1 on active network adapters.",
+    type: "action",
+    actionLabel: "Apply",
+    apply: "Get-NetAdapter | Where-Object { $_.Status -eq 'Up' } | ForEach-Object { Set-DnsClientServerAddress -InterfaceIndex $_.ifIndex -ServerAddresses ('1.1.1.1','1.0.0.1') }; Write-Output 'DNS set to Cloudflare'"
+  },
+  {
+    id: "net_dns_reset",
+    category: "network",
+    name: "Reset DNS to automatic",
+    description: "Restores automatic (DHCP) DNS on active adapters.",
+    type: "action",
+    actionLabel: "Reset",
+    apply: "Get-NetAdapter | Where-Object { $_.Status -eq 'Up' } | ForEach-Object { Set-DnsClientServerAddress -InterfaceIndex $_.ifIndex -ResetServerAddresses }; Write-Output 'DNS reset to automatic'"
   },
   {
     id: 'privacy_telemetry',
@@ -631,7 +791,8 @@ const TWEAKS = [
 
 const state = {
   applied: {},
-  settings: { minimizeToTray: true, runOnStartup: false }
+  settings: { minimizeToTray: true, runOnStartup: false },
+  history: []
 }
 
 function $(id) { return document.getElementById(id) }
@@ -684,6 +845,18 @@ function updateStats() {
   if (applied) applied.textContent = String(appliedCount)
   const appliedDash = document.getElementById('dashApplied')
   if (appliedDash) appliedDash.textContent = String(appliedCount)
+  const ring = document.getElementById('dashRing')
+  const ringLabel = document.getElementById('dashRingLabel')
+  if (ring || ringLabel) {
+    const totalCount = TWEAKS.length || 1
+    const pct = Math.round((appliedCount / totalCount) * 100)
+    const circumference = 2 * Math.PI * 19
+    if (ring) {
+      ring.style.strokeDasharray = String(circumference)
+      ring.style.strokeDashoffset = String(circumference * (1 - pct / 100))
+    }
+    if (ringLabel) ringLabel.textContent = pct + '%'
+  }
   updateDashCounts()
 }
 
@@ -733,6 +906,7 @@ function renderTweakCard(tweak) {
   const card = document.createElement('div')
   card.className = 'tweak-card'
   card.dataset.id = tweak.id
+  card.dataset.category = tweak.category
 
   const main = document.createElement('div')
   main.className = 'tweak-main'
@@ -755,6 +929,11 @@ function renderTweakCard(tweak) {
   nameRow.appendChild(dot)
   nameRow.appendChild(name)
   nameRow.appendChild(badge)
+  const tags = []
+  if (tweak.recommended) tags.push({text:'Recommended', cls:'tag tag-rec'})
+  if (tweak.restart) tags.push({text:'Restart', cls:'tag'})
+  if (tweak.risk === 'Advanced') tags.push({text:'Advanced', cls:'tag tag-warn'})
+  tags.forEach(t => { const el=document.createElement('span'); el.className=t.cls; el.textContent=t.text; nameRow.appendChild(el) })
 
   const desc = document.createElement('div')
   desc.className = 'tweak-desc'
@@ -762,9 +941,11 @@ function renderTweakCard(tweak) {
 
   const meta = document.createElement('div')
   meta.className = 'tweak-meta'
-  meta.textContent = tweak.type === 'toggle'
-    ? (state.applied[tweak.id] ? 'Status: applied' : 'Status: not applied')
-    : 'Runs when you click the button'
+  const metaParts = []
+  metaParts.push(tweak.type === 'toggle' ? (state.applied[tweak.id] ? 'Applied' : 'Not applied') : 'Action')
+  if (tweak.restart) metaParts.push('Restart required')
+  if (tweak.risk) metaParts.push(tweak.risk)
+  meta.textContent = metaParts.join(' • ')
   meta.id = 'meta-' + tweak.id
 
   main.appendChild(nameRow)
@@ -805,6 +986,40 @@ async function runTweakCommand(command) {
   return result || { ok: false, error: 'Unknown error' }
 }
 
+function pushHistory(entry) {
+  state.history = Array.isArray(state.history) ? state.history : []
+  state.history.unshift(entry)
+  state.history = state.history.slice(0, 20)
+}
+
+async function undoLast() {
+  const list = Array.isArray(state.history) ? state.history : []
+  const last = list.find((h) => h && h.undoCommand && !h.undone)
+  if (!last) {
+    log('Nothing to undo', 'err', 'No reversible action in history.')
+    return
+  }
+  const result = await runTweakCommand(last.undoCommand)
+  if (result.ok) {
+    if (last.tweakId) {
+      state.applied[last.tweakId] = !!last.undoAppliedState
+      const btn = document.getElementById('btn-' + last.tweakId)
+      const meta = document.getElementById('meta-' + last.tweakId)
+      if (btn && btn.classList.contains('switch')) {
+        btn.classList.toggle('on', !!state.applied[last.tweakId])
+        btn.setAttribute('aria-checked', state.applied[last.tweakId] ? 'true' : 'false')
+      }
+      if (meta) meta.textContent = state.applied[last.tweakId] ? 'Status: applied' : 'Status: not applied'
+    }
+    last.undone = true
+    updateStats()
+    await persist()
+    log('Undone: ' + (last.name || 'action'), 'ok', result.output || 'Done')
+  } else {
+    log('Undo failed: ' + (last.name || 'action'), 'err', result.error || result.output || 'Command failed')
+  }
+}
+
 async function handleToggle(tweak) {
   const btn = $('btn-' + tweak.id)
   const meta = $('meta-' + tweak.id)
@@ -823,6 +1038,13 @@ async function handleToggle(tweak) {
     btn.setAttribute('aria-checked', next ? 'true' : 'false')
     if (meta) meta.textContent = next ? 'Status: applied' : 'Status: not applied'
     if (dot) dot.classList.toggle('on', next)
+    pushHistory({
+      name: tweak.name,
+      tweakId: tweak.id,
+      undoCommand: next ? tweak.revert : tweak.apply,
+      undoAppliedState: !next,
+      time: Date.now()
+    })
     updateStats()
     await persist()
     log((next ? 'Applied: ' : 'Reverted: ') + tweak.name, 'ok', result.output || 'Done')
@@ -833,6 +1055,35 @@ async function handleToggle(tweak) {
   }
 }
 
+
+const PROFILES = {
+  performance: ['perf_visual_effects','perf_transparency','perf_animations','perf_startup_delay','perf_background_apps','perf_power_throttling','perf_widgets','perf_tips','perf_search_web','perf_sysmain','perf_wer','perf_network_throttling','perf_system_responsiveness','perf_maintenance','perf_edge_preload','perf_start_ads','perf_app_tracking'],
+  gaming: ['gaming_game_mode','gaming_game_dvr','gaming_hags','gaming_mouse_accel','gaming_fullscreen_opt','gaming_priority','perf_game_priority','gaming_nagle','perf_network_throttling','perf_system_responsiveness','perf_power_throttling'],
+  privacy: ['privacy_telemetry','privacy_advertising_id','privacy_cortana','privacy_copilot','privacy_recall','privacy_location','privacy_activity','perf_diagtrack','perf_delivery_opt'],
+  balanced: ['perf_visual_effects','perf_transparency','perf_startup_delay','perf_background_apps','perf_widgets','perf_tips','perf_edge_preload','gaming_game_dvr','privacy_advertising_id','privacy_copilot']
+}
+
+async function applyProfile(name) {
+  const ids = PROFILES[name] || []
+  const tweaks = ids.map(id => TWEAKS.find(t => t && t.id === id && t.type === 'toggle')).filter(Boolean)
+  let okCount = 0
+  for (const tweak of tweaks) {
+    if (state.applied[tweak.id]) continue
+    const result = await runTweakCommand(tweak.apply)
+    if (result.ok) {
+      state.applied[tweak.id] = true
+      const btn = document.getElementById('btn-' + tweak.id)
+      const meta = document.getElementById('meta-' + tweak.id)
+      if (btn && btn.classList.contains('switch')) { btn.classList.add('on'); btn.setAttribute('aria-checked','true') }
+      if (meta) meta.textContent = 'Status: applied'
+      pushHistory({ name: tweak.name, tweakId: tweak.id, undoCommand: tweak.revert, undoAppliedState: false, time: Date.now() })
+      okCount++
+    }
+  }
+  updateStats()
+  await persist()
+  log('Profile applied: ' + name, 'ok', okCount + ' tweaks applied')
+}
 async function handleAction(tweak) {
   const btn = $('btn-' + tweak.id)
   if (!btn) return
@@ -892,11 +1143,28 @@ function setupNav() {
   })
   const back = document.getElementById('btnBack')
   if (back) back.addEventListener('click', () => showPage('dashboard'))
+  const chips = document.getElementById('optimizeChips')
+  if (chips) {
+    chips.querySelectorAll('.chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        chips.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c === chip))
+        const page = document.getElementById('page-optimize')
+        if (page) page.setAttribute('data-filter', chip.dataset.filter || 'all')
+      })
+    })
+  }
   const hw = document.getElementById('tileHardware')
   if (hw) hw.addEventListener('click', () => {
     const panel = document.getElementById('systemInfo')
     if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' })
     refreshInfo().catch(() => {})
+  })
+  ;['performance','gaming','privacy','balanced'].forEach((name) => {
+    const btn = document.getElementById('profile-' + name)
+    if (btn) btn.addEventListener('click', async () => {
+      btn.classList.add('busy')
+      try { await applyProfile(name) } finally { btn.classList.remove('busy') }
+    })
   })
 }
 
@@ -921,7 +1189,7 @@ async function refreshInfo() {
   }
 
   const rows = [
-    ['App version', '0.0.30'],
+    ['App version', '0.0.31'],
     ['System', 'Reading...']
   ]
   render(rows)
@@ -933,7 +1201,7 @@ async function refreshInfo() {
         new Promise((resolve) => setTimeout(() => resolve(null), 2500))
       ])
       if (info) {
-        rows[0] = ['App version', info.version || '0.0.30']
+        rows[0] = ['App version', info.version || '0.0.31']
         rows[1] = ['Platform', (info.platform || '') + ' ' + (info.arch || '')]
         rows[2] = ['Administrator', info.isAdmin ? 'Yes' : 'No']
         const v = document.getElementById('appVersion')
@@ -1029,6 +1297,10 @@ function setupTopbar() {
   if (refreshBtn) refreshBtn.addEventListener('click', refreshInfo)
   const clearBtn = document.getElementById('btnClearLog')
   if (clearBtn) clearBtn.addEventListener('click', setEmptyLog)
+  const undoBtn = document.getElementById('btnUndoLast')
+  if (undoBtn) undoBtn.addEventListener('click', () => { undoLast().catch(() => {}) })
+  const rpBtn = document.getElementById('btnRestorePointQuick')
+  if (rpBtn) rpBtn.addEventListener('click', () => { const t = TWEAKS.find(x => x.id === 'sys_restore_point'); if (t) handleAction(t) })
   setupSearch()
 }
 
