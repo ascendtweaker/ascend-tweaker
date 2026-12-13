@@ -410,3 +410,22 @@ img, svg { display: block; }
 .pill.action.danger { color: #f3c9c9; border-color: rgba(240, 90, 90, 0.35); background: rgba(240, 90, 90, 0.08); }
 .pill.action.danger:hover { color: #ffe4e4; border-color: rgba(240, 90, 90, 0.5); background: rgba(240, 90, 90, 0.14); }
 
+
+/* Detail polish and directional page transitions */
+.page.active { animation: none; }
+.page.active.page-forward { animation: pageForward .5s cubic-bezier(0.16, 1, 0.3, 1); }
+.page.active.page-back { animation: pageBack .5s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes pageForward { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes pageBack { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: translateX(0); } }
+
+button:focus-visible, input:focus-visible { outline: 2px solid rgba(174, 184, 255, 0.55); outline-offset: 2px; border-radius: 8px; }
+.tweak-name-row { gap: 8px; flex-wrap: wrap; }
+.tweak-meta { letter-spacing: 0.01em; }
+.topbar { align-items: center; }
+.panel-head { align-items: center; }
+.info-row { transition: background-color .3s ease; }
+.info-row:hover { background: rgba(255, 255, 255, 0.02); }
+.btn, .pill.action, .titlebar-btn, .back-btn { transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1); transition-duration: .3s; }
+.dash-tile { will-change: transform; }
+/* Extra polish: smooth lists, counters */
+.main { scroll-behavior: smooth; }

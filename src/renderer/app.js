@@ -679,11 +679,11 @@ function setEmptyLog() {
 function updateStats() {
   const total = document.getElementById('statTotal')
   const applied = document.getElementById('statApplied')
-  if (total) total.textContent = String(TWEAKS.length)
+  if (total) animateCount(total, TWEAKS.length)
   const appliedCount = Object.keys(state.applied).filter((k) => state.applied[k]).length
-  if (applied) applied.textContent = String(appliedCount)
+  if (applied) animateCount(applied, appliedCount)
   const appliedDash = document.getElementById('dashApplied')
-  if (appliedDash) appliedDash.textContent = String(appliedCount)
+  if (appliedDash) animateCount(appliedDash, appliedCount)
   updateDashCounts()
 }
 
@@ -738,7 +738,7 @@ function renderTweaks() {
 function updateDashCounts() {
   const byCat = (cats) => TWEAKS.filter(t => cats.includes(t.category)).length
   const appliedByCat = (cats) => TWEAKS.filter(t => cats.includes(t.category) && state.applied[t.id]).length
-  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val) }
+  const set = (id, val) => { const el = document.getElementById(id); if (el) animateCount(el, val) }
   set('count-optimize', byCat(['performance','gaming']))
   set('count-privacy', byCat(['privacy','network']))
   set('count-maintenance', byCat(['cleanup','system']))
@@ -899,10 +899,20 @@ async function handleAction(tweak) {
   }
 }
 
+const PAGE_ORDER = ['dashboard', 'optimize', 'privacy', 'maintenance', 'hardware']
+let currentPage = 'dashboard'
+
 function showPage(page) {
   const items = Array.from(document.querySelectorAll('.nav-item'))
   items.forEach((i) => i.classList.toggle('active', i.dataset.page === page))
-  document.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.id === 'page-' + page))
+  const direction = PAGE_ORDER.indexOf(page) >= PAGE_ORDER.indexOf(currentPage) ? 'forward' : 'back'
+  document.querySelectorAll('.page').forEach((p) => {
+    const isActive = p.id === 'page-' + page
+    p.classList.toggle('active', isActive)
+    p.classList.remove('page-forward', 'page-back')
+    if (isActive) p.classList.add(direction === 'forward' ? 'page-forward' : 'page-back')
+  })
+  currentPage = page
   const meta = PAGES[page]
   if (meta) {
     const t = document.getElementById('pageTitle')
@@ -937,6 +947,7 @@ function setupNav() {
   })
   const back = document.getElementById('btnBack')
   if (back) back.addEventListener('click', () => showPage('dashboard'))
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && currentPage !== 'dashboard') showPage('dashboard') })
   const hwTile = document.querySelector('[data-goto="hardware"]')
   if (hwTile) hwTile.addEventListener('click', () => { refreshInfo().catch(() => {}) })
 }
@@ -962,7 +973,7 @@ async function refreshInfo() {
   }
 
   const rows = [
-    ['App version', '0.1.0'],
+    ['App version', '0.2.11'],
     ['System', 'Reading...']
   ]
   render(rows)
@@ -974,7 +985,7 @@ async function refreshInfo() {
         new Promise((resolve) => setTimeout(() => resolve(null), 2500))
       ])
       if (info) {
-        rows[0] = ['App version', info.version || '0.1.0']
+        rows[0] = ['App version', info.version || '0.2.11']
         rows[1] = ['Platform', (info.platform || '') + ' ' + (info.arch || '')]
         rows[2] = ['Administrator', info.isAdmin ? 'Yes' : 'No']
         const v = document.getElementById('appVersion')
@@ -1122,3 +1133,20 @@ if (document.readyState === 'loading') { document.addEventListener('DOMContentLo
 
 
 
+
+
+function animateCount(el, value) {
+  const target = Number(value) || 0
+  if (el.dataset.value === String(target)) return
+  el.dataset.value = String(target)
+  const from = Number(el.textContent) || 0
+  if (from === target) { el.textContent = String(target); return }
+  const start = performance.now()
+  const step = (now) => {
+    const t = Math.min((now - start) / 400, 1)
+    const eased = 1 - Math.pow(1 - t, 3)
+    el.textContent = String(Math.round(from + (target - from) * eased))
+    if (t < 1) requestAnimationFrame(step)
+  }
+  requestAnimationFrame(step)
+}
