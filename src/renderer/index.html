@@ -77,13 +77,6 @@
             <p class="dash-hero-sub">Pick a category, toggle what you need, and keep full control.</p>
           </div>
           <div class="dash-hero-stats">
-            <div class="dash-ring-wrap">
-              <svg class="dash-ring" viewBox="0 0 48 48">
-                <circle class="dash-ring-bg" cx="24" cy="24" r="19" />
-                <circle class="dash-ring-fg" id="dashRing" cx="24" cy="24" r="19" />
-              </svg>
-              <span class="dash-ring-label" id="dashRingLabel">0%</span>
-            </div>
             <div class="dash-stat">
               <span class="dash-stat-value" id="count-all">0</span>
               <span class="dash-stat-label">Tweaks</span>
@@ -138,43 +131,13 @@
           </button>
         </div>
 
-        <div class="panel panel-system panel-profiles">
-          <div class="panel-head">
-            <div>
-              <h2 class="panel-title">Profiles</h2>
-              <p class="panel-sub">Apply a ready-made setup in one click.</p>
-            </div>
-          </div>
-          <div class="profile-grid">
-            <button class="profile-card" id="profile-performance" type="button">
-              <span class="profile-name">Performance</span>
-              <span class="profile-desc">Speed and responsiveness</span>
-            </button>
-            <button class="profile-card" id="profile-gaming" type="button">
-              <span class="profile-name">Gaming</span>
-              <span class="profile-desc">Lower latency, fewer distractions</span>
-            </button>
-            <button class="profile-card" id="profile-privacy" type="button">
-              <span class="profile-name">Privacy</span>
-              <span class="profile-desc">Reduce tracking and data sharing</span>
-            </button>
-            <button class="profile-card" id="profile-balanced" type="button">
-              <span class="profile-name">Balanced</span>
-              <span class="profile-desc">Safe everyday improvements</span>
-            </button>
-          </div>
-        </div>
-
         <div class="panel panel-system">
           <div class="panel-head">
             <div>
               <h2 class="panel-title">System</h2>
               <p class="panel-sub">Your PC at a glance.</p>
             </div>
-            <div class="panel-head-actions">
-              <button class="btn btn-small" id="btnRestorePointQuick" type="button">Restore point</button>
-              <button class="btn btn-small" id="btnRefreshInfo" type="button">Refresh</button>
-            </div>
+            <button class="btn btn-small" id="btnRefreshInfo" type="button">Refresh</button>
           </div>
           <div class="info-list" id="systemInfo">
             <div class="info-row"><span class="info-key">Status</span><span class="info-val">Loading...</span></div>
@@ -187,22 +150,14 @@
               <h2 class="panel-title">Activity</h2>
               <p class="panel-sub">Recent actions and results.</p>
             </div>
-            <div class="panel-head-actions">
-              <button class="btn btn-small" id="btnUndoLast" type="button">Undo last</button>
-              <button class="btn btn-small" id="btnClearLog" type="button">Clear</button>
-            </div>
+            <button class="btn btn-small" id="btnClearLog" type="button">Clear</button>
           </div>
           <div class="log" id="log"></div>
         </div>
       </section>
 
       <section class="page" id="page-optimize">
-        <div class="filter-chips" id="optimizeChips">
-          <button class="chip active" type="button" data-filter="all">All</button>
-          <button class="chip" type="button" data-filter="performance">Performance</button>
-          <button class="chip" type="button" data-filter="gaming">Gaming</button>
-        </div>
-        <div class="section-block" data-cat="performance">
+        <div class="section-block">
           <div class="section-head">
             <p class="section-kicker">PERFORMANCE</p>
             <h2 class="section-title">Make Windows feel lighter</h2>
@@ -210,7 +165,7 @@
           </div>
           <div class="tweak-list" id="list-performance"></div>
         </div>
-        <div class="section-block" data-cat="gaming">
+        <div class="section-block">
           <div class="section-head">
             <p class="section-kicker">GAMING</p>
             <h2 class="section-title">Focus on gameplay</h2>

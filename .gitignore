@@ -9,3 +9,5 @@ scripts/tmp_patch*.cjs
 Thumbs.db
 .env
 
+dist-final*/
+apply-uac.bat
