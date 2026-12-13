@@ -38,7 +38,7 @@
       ],
       "artifactName": "Ascend-Installer-${version}.${ext}",
       "requestedExecutionLevel": "requireAdministrator",
-      "signAndEditExecutable": false,
+      "signAndEditExecutable": true,
       "verifyUpdateCodeSignature": false,
       "icon": "assets/icon.ico"
     },
