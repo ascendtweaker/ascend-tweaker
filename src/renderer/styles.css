@@ -429,3 +429,76 @@ button:focus-visible, input:focus-visible { outline: 2px solid rgba(174, 184, 25
 .dash-tile { will-change: transform; }
 /* Extra polish: smooth lists, counters */
 .main { scroll-behavior: smooth; }
+
+/* Controls: instant, clean, responsive */
+.tweak-card .switch,
+.tweak-card .pill.action,
+.dash-tile,
+.nav-item,
+.btn,
+.back-btn,
+.titlebar-btn,
+.search-input {
+  outline: 1px solid transparent;
+  outline-offset: 0px;
+  transition:
+    outline-color .18s ease,
+    outline-offset .18s ease,
+    box-shadow .18s ease,
+    border-color .2s ease,
+    background-color .2s ease,
+    color .2s ease,
+    opacity .2s ease;
+}
+.tweak-card .switch:hover,
+.tweak-card .pill.action:hover,
+.dash-tile:hover,
+.nav-item:hover,
+.btn:hover,
+.back-btn:hover,
+.titlebar-btn:hover {
+  outline-color: rgba(255, 255, 255, 0.88);
+  outline-offset: 3px;
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.12);
+}
+.tweak-card .pill.action:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+}
+.tweak-card .switch:active,
+.tweak-card .pill.action:active,
+.dash-tile:active,
+.nav-item:active,
+.btn:active,
+.back-btn:active,
+.titlebar-btn:active {
+  outline-color: #ffffff;
+  outline-offset: 1px;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.2);
+  transition-duration: .06s;
+}
+
+.topbar.swap .eyebrow,
+.topbar.swap .page-title,
+.topbar.swap .page-subtitle { animation: textReveal .18s ease-out both; }
+.topbar.swap .page-title { animation-delay: .02s; }
+.topbar.swap .page-subtitle { animation-delay: .04s; }
+@keyframes textReveal {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page.active,
+.page.active.page-forward,
+.page.active.page-back { animation: none !important; }
+.section-block,
+.tweak-card,
+.panel-system,
+.dash-tile { animation: none !important; opacity: 1 !important; transform: none !important; }
+
+.switch-knob {
+  transition: transform .2s cubic-bezier(0.2, 0.9, 0.2, 1),
+    background-color .2s ease,
+    box-shadow .2s ease;
+}

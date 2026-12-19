@@ -842,26 +842,28 @@ async function handleToggle(tweak) {
   const btn = $('btn-' + tweak.id)
   const meta = $('meta-' + tweak.id)
   const dot = $('dot-' + tweak.id)
-  if (!btn) return
+  if (!btn || btn.classList.contains('busy')) return
   const next = !state.applied[tweak.id]
   const command = next ? tweak.apply : tweak.revert
 
   btn.classList.add('busy')
+  btn.classList.toggle('on', next)
+  btn.setAttribute('aria-checked', next ? 'true' : 'false')
+  if (meta) meta.textContent = next ? 'Status: applied' : 'Status: not applied'
+
   const result = await runTweakCommand(command)
   btn.classList.remove('busy')
 
   if (result.ok) {
     state.applied[tweak.id] = next
-    btn.classList.toggle('on', next)
-    btn.setAttribute('aria-checked', next ? 'true' : 'false')
-    if (meta) meta.textContent = next ? 'Status: applied' : 'Status: not applied'
     if (dot) dot.classList.toggle('on', next)
     updateStats()
-    await persist()
+    persist()
     log((next ? 'Applied: ' : 'Reverted: ') + tweak.name, 'ok', result.output || 'Done')
   } else {
     btn.classList.toggle('on', !!state.applied[tweak.id])
     btn.setAttribute('aria-checked', state.applied[tweak.id] ? 'true' : 'false')
+    if (meta) meta.textContent = state.applied[tweak.id] ? 'Status: applied' : 'Status: not applied'
     log('Failed: ' + tweak.name, 'err', result.error || result.output || 'Command failed')
   }
 }
@@ -900,17 +902,15 @@ async function handleAction(tweak) {
 }
 
 const PAGE_ORDER = ['dashboard', 'optimize', 'privacy', 'maintenance', 'hardware']
-let currentPage = 'dashboard'
+let currentPage = ''
 
 function showPage(page) {
+  if (page === currentPage) return
   const items = Array.from(document.querySelectorAll('.nav-item'))
   items.forEach((i) => i.classList.toggle('active', i.dataset.page === page))
-  const direction = PAGE_ORDER.indexOf(page) >= PAGE_ORDER.indexOf(currentPage) ? 'forward' : 'back'
   document.querySelectorAll('.page').forEach((p) => {
-    const isActive = p.id === 'page-' + page
-    p.classList.toggle('active', isActive)
+    p.classList.toggle('active', p.id === 'page-' + page)
     p.classList.remove('page-forward', 'page-back')
-    if (isActive) p.classList.add(direction === 'forward' ? 'page-forward' : 'page-back')
   })
   currentPage = page
   const meta = PAGES[page]
@@ -921,6 +921,12 @@ function showPage(page) {
     if (t) t.textContent = meta.title
     if (sub) sub.textContent = meta.subtitle
     if (e) e.textContent = meta.eyebrow || ''
+  }
+  const bar = document.querySelector('.topbar')
+  if (bar) {
+    bar.classList.remove('swap')
+    void bar.offsetWidth
+    bar.classList.add('swap')
   }
   const back = document.getElementById('btnBack')
   if (back) back.classList.toggle('show', page !== 'dashboard')
@@ -973,7 +979,7 @@ async function refreshInfo() {
   }
 
   const rows = [
-    ['App version', '0.2.11'],
+    ['App version', '0.2.9'],
     ['System', 'Reading...']
   ]
   render(rows)
@@ -985,7 +991,7 @@ async function refreshInfo() {
         new Promise((resolve) => setTimeout(() => resolve(null), 2500))
       ])
       if (info) {
-        rows[0] = ['App version', info.version || '0.2.11']
+        rows[0] = ['App version', info.version || '0.2.9']
         rows[1] = ['Platform', (info.platform || '') + ' ' + (info.arch || '')]
         rows[2] = ['Administrator', info.isAdmin ? 'Yes' : 'No']
         const v = document.getElementById('appVersion')
@@ -1095,7 +1101,88 @@ async function loadState() {
 }
 
 
+let soundCtx = null
+let soundFilter = null
+let lastHoverSound = 0
+let lastClickSound = 0
+let hoverTarget = null
+
+function getSound() {
+  if (!soundCtx) {
+    const Audio = window.AudioContext || window.webkitAudioContext
+    if (!Audio) return null
+    soundCtx = new Audio()
+    soundFilter = soundCtx.createBiquadFilter()
+    soundFilter.type = 'lowpass'
+    soundFilter.frequency.value = 1200
+    const master = soundCtx.createGain()
+    master.gain.value = 1
+    soundFilter.connect(master)
+    master.connect(soundCtx.destination)
+  }
+  return soundCtx
+}
+
+function playTone(from, to, duration, peak, type) {
+  const ctx = getSound()
+  if (!ctx) return
+  const start = ctx.currentTime
+  const osc = ctx.createOscillator()
+  osc.type = type || 'sine'
+  osc.frequency.setValueAtTime(from, start)
+  if (to && to !== from) osc.frequency.exponentialRampToValueAtTime(to, start + duration)
+  const gain = ctx.createGain()
+  gain.gain.setValueAtTime(0.0001, start)
+  gain.gain.exponentialRampToValueAtTime(peak, start + 0.006)
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration)
+  osc.connect(gain)
+  gain.connect(soundFilter)
+  osc.start(start)
+  osc.stop(start + duration + 0.02)
+}
+
+function playHover() {
+  const now = performance.now()
+  if (now - lastHoverSound < 90) return
+  const ctx = getSound()
+  if (!ctx || ctx.state !== 'running') return
+  lastHoverSound = now
+  playTone(300, 265, 0.09, 0.08)
+}
+
+function playClick() {
+  const now = performance.now()
+  if (now - lastClickSound < 45) return
+  const ctx = getSound()
+  if (!ctx) return
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {})
+  lastClickSound = now
+  playTone(190, 135, 0.13, 0.22)
+  playTone(360, 300, 0.07, 0.06, 'triangle')
+}
+
+function setupSounds() {
+  document.addEventListener('contextmenu', (event) => event.preventDefault())
+  const interactive = 'button, a, input, label, [role="switch"]'
+  document.addEventListener('pointerover', (event) => {
+    const el = event.target instanceof Element ? event.target.closest(interactive) : null
+    if (!el || el === hoverTarget) return
+    hoverTarget = el
+    playHover()
+  })
+  document.addEventListener('pointerout', (event) => {
+    if (!event.relatedTarget) { hoverTarget = null; return }
+    const next = event.relatedTarget instanceof Element ? event.relatedTarget.closest(interactive) : null
+    if (next !== hoverTarget) hoverTarget = null
+  })
+  document.addEventListener('pointerdown', (event) => {
+    const el = event.target instanceof Element ? event.target.closest(interactive) : null
+    if (el) playClick()
+  }, true)
+}
+
 async function init() {
+  try { setupSounds() } catch (e) { console.error(e) }
   try { setupNav() } catch (e) { console.error(e) }
   try { setupTopbar() } catch (e) { console.error(e) }
   try { setupQuickActions() } catch (e) { console.error(e) }
