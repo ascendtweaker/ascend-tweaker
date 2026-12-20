@@ -40,5 +40,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*.exe
+          prerelease: true
+          name: Ascend Tweaker v0.7.1 Beta
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
