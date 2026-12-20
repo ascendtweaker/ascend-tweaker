@@ -583,15 +583,6 @@ const TWEAKS = [
     revert: 'reg delete "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System" /v VerboseStatus /f'
   },
   {
-    id: 'sys_translucent_taskbar',
-    category: 'system',
-    name: 'Translucent taskbar',
-    description: 'Removes the gray taskbar by enabling higher taskbar transparency.',
-    type: 'toggle',
-    apply: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize" /v EnableTransparency /t REG_DWORD /d 1 /f; reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v UseOLEDTaskbarTransparency /t REG_DWORD /d 1 /f',
-    revert: 'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v UseOLEDTaskbarTransparency /t REG_DWORD /d 0 /f'
-  },
-  {
     id: 'sys_clock_seconds',
     category: 'system',
     name: 'Show seconds in taskbar clock',
@@ -988,7 +979,7 @@ async function refreshInfo() {
   }
 
   const rows = [
-    ['App version', '0.7.1 Beta'],
+    ['App version', '0.7.2 Beta'],
     ['System', 'Reading...']
   ]
   render(rows)
@@ -1000,7 +991,7 @@ async function refreshInfo() {
         new Promise((resolve) => setTimeout(() => resolve(null), 2500))
       ])
       if (info) {
-        rows[0] = ['App version', info.version || '0.7.1 Beta']
+        rows[0] = ['App version', info.version || '0.7.2 Beta']
         rows[1] = ['Platform', (info.platform || '') + ' ' + (info.arch || '')]
         rows[2] = ['Administrator', info.isAdmin ? 'Yes' : 'No']
         const v = document.getElementById('appVersion')

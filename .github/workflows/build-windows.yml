@@ -41,6 +41,6 @@ jobs:
         with:
           files: dist/*.exe
           prerelease: true
-          name: Ascend Tweaker v0.7.1 Beta
+          name: Ascend Tweaker v0.7.2 Beta
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
