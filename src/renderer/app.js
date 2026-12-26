@@ -1,4 +1,4 @@
-const PAGES = {
+﻿const PAGES = {
   dashboard: { title: 'Dashboard', subtitle: 'A clean workspace for performance, privacy, and control.', eyebrow: 'OVERVIEW' },
   optimize: { title: 'Optimize', subtitle: 'Performance and gaming tweaks in one place.', eyebrow: 'OPTIMIZE' },
   privacy: { title: 'Privacy', subtitle: 'Privacy and network controls, neatly grouped.', eyebrow: 'PRIVACY' },
@@ -629,6 +629,14 @@ const TWEAKS = [
   }
 ]
 
+// Merge extended tweak catalog (added modules)
+if (Array.isArray(window.ASCEND_EXTRA_TWEAKS) && window.ASCEND_EXTRA_TWEAKS.length) {
+  const seen = new Set(TWEAKS.map(t => t.id))
+  for (const t of window.ASCEND_EXTRA_TWEAKS) {
+    if (t && t.id && !seen.has(t.id)) { TWEAKS.push(t); seen.add(t.id) }
+  }
+}
+
 const state = {
   applied: {},
   settings: { minimizeToTray: true, runOnStartup: false }
@@ -979,7 +987,7 @@ async function refreshInfo() {
   }
 
   const rows = [
-    ['App version', '0.7.2 Beta'],
+    ['App version', 'v1.0.0'],
     ['System', 'Reading...']
   ]
   render(rows)
@@ -991,7 +999,7 @@ async function refreshInfo() {
         new Promise((resolve) => setTimeout(() => resolve(null), 2500))
       ])
       if (info) {
-        rows[0] = ['App version', info.version || '0.7.2 Beta']
+        rows[0] = ['App version', info.version || 'v1.0.0']
         rows[1] = ['Platform', (info.platform || '') + ' ' + (info.arch || '')]
         rows[2] = ['Administrator', info.isAdmin ? 'Yes' : 'No']
         const v = document.getElementById('appVersion')
